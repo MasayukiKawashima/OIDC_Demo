@@ -1,0 +1,11 @@
+//
+//  GoogleTokenExchangeError.swift
+//  OIDCDemo
+//
+//  Created by 川島真之 on 2026/11/29.
+//
+
+import Foundation
+
+enum GoogleTokenExchangeError: Error {
+}

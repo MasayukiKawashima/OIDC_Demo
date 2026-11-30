@@ -11,6 +11,6 @@ import Foundation
 /// 応答の形（token_type が Bearer、空でない）はクライアントで確認済み。
 /// IDトークンの確認はまだ行っていないため、確認が通ったものだけを GoogleTokens に詰め替える。
 nonisolated struct GoogleTokenResponse: Sendable {
-  let accessToken: Secret
   let idToken: Secret
+  let accessToken: Secret
 }

@@ -46,6 +46,10 @@ nonisolated struct GoogleTokenExchangeClient: GoogleTokenExchangeClientProtocol 
     case 200:
       break
     default:
+      if let errorBody = try? JSONDecoder().decode(TokenErrorResponseBody.self, from: data) {
+        print("[TokenExchange] 失敗（\(http.statusCode) \(errorBody.error)）")
+        throw GoogleTokenExchangeError.tokenRequestFailed(errorBody.error)
+      }
       print("[TokenExchange] 失敗（\(http.statusCode)）")
       throw GoogleTokenExchangeError.unexpectedStatus(http.statusCode)
     }
@@ -59,7 +63,11 @@ nonisolated struct GoogleTokenExchangeClient: GoogleTokenExchangeClientProtocol 
       throw GoogleTokenExchangeError.invalidResponse
     }
 
+    // 確認
+    try validateTokenResponseBody(target: responseBody)
 
+    print("[TokenExchange] 成功")
+    return GoogleTokenResponse(idToken: Secret(responseBody.idToken), accessToken: Secret(responseBody.accessToken))
   }
 
   // MARK: - HelperMethod
@@ -85,6 +93,22 @@ nonisolated struct GoogleTokenExchangeClient: GoogleTokenExchangeClientProtocol 
     return request
   }
 
+  // TokenResponseBodyの内容の確認
+  private func validateTokenResponseBody(target: TokenResponseBody) throws {
+
+    guard target.tokenType.lowercased() == "bearer" else {
+      print("[TokenExchange] 失敗（不正なtokenType）")
+      throw GoogleTokenExchangeError.invalidResponse
+    }
+
+    guard !target.idToken.isEmpty else {
+      print("[TokenExchange] 失敗（accessTokenが空）")
+      throw GoogleTokenExchangeError.invalidResponse
+    }
+
+    print("[TokenExchange] TokenResponseBodyの確認: OK")
+  }
+
   // MARK: - Private Struct
 
   // 平文のトークンを持つため、クライアントの外から使えないよう private にしている
@@ -98,5 +122,9 @@ nonisolated struct GoogleTokenExchangeClient: GoogleTokenExchangeClientProtocol 
       case idToken = "id_token"
       case tokenType = "token_type"
     }
+  }
+
+  private struct TokenErrorResponseBody: Decodable {
+    let error: String
   }
 }

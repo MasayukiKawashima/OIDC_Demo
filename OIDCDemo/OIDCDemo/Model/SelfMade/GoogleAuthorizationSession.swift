@@ -26,7 +26,7 @@ final class GoogleAuthorizationSession: NSObject {
   private var continuation: CheckedContinuation<URL, any Error>?
   private var anchor: ASPresentationAnchor?
 
-  private var hasStarted = false
+  private var isStarted = false
 
   // MARK: - Init
 
@@ -56,10 +56,10 @@ final class GoogleAuthorizationSession: NSObject {
   /// 「リダイレクトで戻ってきた URL を確認し、認可コードを返す。」
   func start() async throws -> Secret {
     // 同じインスタンスでの2回目の呼び出しを止める
-    guard !hasStarted else {
+    guard !isStarted else {
       throw GoogleAuthorizationError.alreadyStarted
     }
-    hasStarted = true
+    isStarted = true
 
     // ブラウザを開く前に、失敗し得る準備をすべて済ませる
     // 表示先のウインドウを探す
@@ -189,7 +189,7 @@ final class GoogleAuthorizationSession: NSObject {
       throw GoogleAuthorizationError.invalidAuthorizationURL
     }
 
-    // パラメータ
+    // クエリパラメータ
     let parameters = [
       URLQueryItem(name: "client_id", value: AppConfig.googleClientID),
       URLQueryItem(name: "redirect_uri", value: redirectURI),

@@ -12,13 +12,17 @@ struct SelfMadeGoogleTokenProvider: GoogleTokenProvider {
   // MARK: - Properties
 
   private let discoveryClient: any GoogleDiscoveryClientProtocol
+  private let tokenExchangeClient: any GoogleTokenExchangeClientProtocol
   // ブラウザで Safari と Cookie を共有しない（エフェメラル）かどうか
   private let prefersEphemeral: Bool
 
   // MARK: - Init
 
-  init(discoveryClient: any GoogleDiscoveryClientProtocol = GoogleDiscoveryClient(), prefersEphemeral: Bool) {
+  init(discoveryClient: any GoogleDiscoveryClientProtocol = GoogleDiscoveryClient(),
+       tokenExchangeClient: any GoogleTokenExchangeClientProtocol = GoogleTokenExchangeClient(),
+       prefersEphemeral: Bool) {
     self.discoveryClient = discoveryClient
+    self.tokenExchangeClient = tokenExchangeClient
     self.prefersEphemeral = prefersEphemeral
   }
 
@@ -49,6 +53,8 @@ struct SelfMadeGoogleTokenProvider: GoogleTokenProvider {
     // 認可リクエスト開始。ブラウザでサインイン・同意してもらい、認可コードを受け取る
     let authorizationCode: Secret = try await authorizationSession.start()
 
+    // トークン引き換え
+    let tokens = try await tokenExchangeClient.fetchTokens(code: authorizationCode, codeVerifier: pkce.verifier, redirectURI: redirectURI, tokenEndpoint: googleEndpoints.tokenEndpoint)
 
     let idToken = Secret("test")
     let accessToken = Secret("test")

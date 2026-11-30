@@ -23,8 +23,46 @@ nonisolated struct GoogleTokenExchangeClient: GoogleTokenExchangeClientProtocol 
   func fetchTokens(code: Secret, codeVerifier: Secret, redirectURI: String, tokenEndpoint: URL) async throws -> GoogleTokenResponse {
 
     // リクエスト組み立て
-    let request: URLRequest = makeTokenRequest(code: code, codeVerifier: codeVerifier, redirectURI: redirectURI, tokenEndpoint: tokenEndpoint)
+    let request: URLRequest = makeTokenRequest(code: code,
+                                               codeVerifier: codeVerifier,
+                                               redirectURI: redirectURI,
+                                               tokenEndpoint: tokenEndpoint)
+
+    // リクエスト開始
+    let data: Data
+    let response: URLResponse
+    do {
+      (data, response) = try await session.data(for: request)
+    } catch {
+      print("[TokenExchange] 失敗（通信エラー：\(type(of: error))）")
+      throw GoogleTokenExchangeError.network
+    }
+
+    // ステータス確認
+    guard let http = response as? HTTPURLResponse else {
+      throw GoogleTokenExchangeError.invalidResponse
+    }
+    switch http.statusCode {
+    case 200:
+      break
+    default:
+      print("[TokenExchange] 失敗（\(http.statusCode)）")
+      throw GoogleTokenExchangeError.unexpectedStatus(http.statusCode)
+    }
+
+    // TokenResponseBodyの確認のためにデコード
+    let responseBody: TokenResponseBody
+    do {
+      responseBody = try JSONDecoder().decode(TokenResponseBody.self, from: data)
+    } catch {
+      print("[TokenExchange] 失敗（レスポンスを読めない）")
+      throw GoogleTokenExchangeError.invalidResponse
+    }
+
+
   }
+
+  // MARK: - HelperMethod
 
   /// リクエスト組み立て
   private func makeTokenRequest(code: Secret, codeVerifier: Secret, redirectURI: String, tokenEndpoint: URL) -> URLRequest {
@@ -36,16 +74,18 @@ nonisolated struct GoogleTokenExchangeClient: GoogleTokenExchangeClientProtocol 
 
     // bodyの設定（application/x-www-form-urlencoded形式）
     let fields: [(name: String, value: String)] = [
-      ("client_id", "\(AppConfig.googleClientID)"),
-      ("code", "\(code.reveal())"),
-      ("code_verifier", "\(codeVerifier.reveal())"),
+      ("client_id", AppConfig.googleClientID),
+      ("code", code.reveal()),
+      ("code_verifier", codeVerifier.reveal()),
       ("grant_type", "authorization_code"),
-      ("redirect_uri", redirectURI)
+      ("redirect_uri", redirectURI),
     ]
     request.httpBody = FormURLEncoding.encode(fields)
 
     return request
   }
+
+  // MARK: - Private Struct
 
   // 平文のトークンを持つため、クライアントの外から使えないよう private にしている
   private struct TokenResponseBody: Decodable {

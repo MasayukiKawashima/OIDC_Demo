@@ -102,6 +102,11 @@ nonisolated struct GoogleTokenExchangeClient: GoogleTokenExchangeClientProtocol 
     }
 
     guard !target.idToken.isEmpty else {
+      print("[TokenExchange] 失敗（idTokenが空）")
+      throw GoogleTokenExchangeError.invalidResponse
+    }
+
+    guard !target.accessToken.isEmpty else {
       print("[TokenExchange] 失敗（accessTokenが空）")
       throw GoogleTokenExchangeError.invalidResponse
     }

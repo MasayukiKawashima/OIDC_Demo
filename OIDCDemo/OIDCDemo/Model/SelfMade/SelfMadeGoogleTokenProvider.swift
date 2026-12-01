@@ -54,7 +54,12 @@ struct SelfMadeGoogleTokenProvider: GoogleTokenProvider {
     let authorizationCode: Secret = try await authorizationSession.start()
 
     // トークン引き換え
-    let tokens = try await tokenExchangeClient.fetchTokens(code: authorizationCode, codeVerifier: pkce.verifier, redirectURI: redirectURI, tokenEndpoint: googleEndpoints.tokenEndpoint)
+    let googleTokenResponse = try await tokenExchangeClient.fetchTokens(code: authorizationCode,
+                                                           codeVerifier: pkce.verifier,
+                                                           redirectURI: redirectURI,
+                                                           tokenEndpoint: googleEndpoints.tokenEndpoint)
+
+    
 
     let idToken = Secret("test")
     let accessToken = Secret("test")

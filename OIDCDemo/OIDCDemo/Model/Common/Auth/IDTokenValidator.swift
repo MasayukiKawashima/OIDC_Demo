@@ -12,7 +12,7 @@ import Foundation
 nonisolated struct IDTokenValidator: Sendable {
 
   /// Google の IDトークンの iss として受け付ける値（Google のドキュメントで2種類とされている）
-  private static let allowedIssuers: Set<String> = ["https://accounts.google.com", "accounts.google.com"]
+  private static let allowedIssuers: [String] = ["https://accounts.google.com", "accounts.google.com"]
 
   /// aud として受け付ける値（アプリの client_id）
   private let expectedAudience: String
@@ -27,8 +27,11 @@ nonisolated struct IDTokenValidator: Sendable {
   ///   - idToken: トークン交換で受け取った IDトークン
   ///   - expectedNonce: 認可リクエストで送った nonce（サインインのたびに作る値）
   func validate(_ idToken: Secret, expectedNonce: String) throws {
+
+    // ペイロードのクレームを専用の型（Claims）として取り出す
     let claims = try decodeClaims(of: idToken)
 
+    // iss が Google の発行元を表す2つの値（allowedIssuers内の要素）のどちらかと完全に一致するか
     guard Self.allowedIssuers.contains(claims.iss) else {
       print("[IDToken] iss: NG")
       throw IDTokenValidationError.invalidIssuer
@@ -41,13 +44,14 @@ nonisolated struct IDTokenValidator: Sendable {
     }
     print("[IDToken] aud: OK")
 
+    // expの有効期限が現在より先であるかどうか
     guard Date() < Date(timeIntervalSince1970: claims.exp) else {
       print("[IDToken] exp: NG")
       throw IDTokenValidationError.expired
     }
     print("[IDToken] exp: OK")
 
-    // nonce は、攻撃者が比較にかかる時間を繰り返し測れる場所で照合するものではないため、== で比べる
+    // 定数時間比較は不要（端末内で1回だけ行う比較で、外からタイミング攻撃を試せないため）
     guard let nonce = claims.nonce, nonce == expectedNonce else {
       print("[IDToken] nonce: NG")
       throw IDTokenValidationError.nonceMismatch
@@ -57,8 +61,12 @@ nonisolated struct IDTokenValidator: Sendable {
 
   /// IDトークン（ヘッダー.ペイロード.署名）からペイロードを取り出してデコードする。
   private func decodeClaims(of idToken: Secret) throws -> Claims {
+    // IDトークンを.で分割する
     let parts = idToken.reveal().split(separator: ".", omittingEmptySubsequences: false)
+    // 三つで分割されていることを確認し、デコード
     guard parts.count == 3,
+          // ペイロードは２番目なのでparts[1]を指定。
+          // ClaimsにデコードするためにDataに変換
           let payload = Base64URL.decode(String(parts[1])),
           let claims = try? JSONDecoder().decode(Claims.self, from: payload)
     else {

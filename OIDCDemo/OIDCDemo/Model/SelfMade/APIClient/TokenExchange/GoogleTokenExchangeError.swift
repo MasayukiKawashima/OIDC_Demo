@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum GoogleTokenExchangeError: Error {
+nonisolated enum GoogleTokenExchangeError: Error {
   case invalidTokenEndpointURL
   case network
   case invalidResponse

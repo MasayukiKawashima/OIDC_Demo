@@ -55,11 +55,13 @@ struct SelfMadeGoogleTokenProvider: GoogleTokenProvider {
 
     // トークン引き換え
     let googleTokenResponse = try await tokenExchangeClient.fetchTokens(code: authorizationCode,
-                                                           codeVerifier: pkce.verifier,
-                                                           redirectURI: redirectURI,
-                                                           tokenEndpoint: googleEndpoints.tokenEndpoint)
+                                                                        codeVerifier: pkce.verifier,
+                                                                        redirectURI: redirectURI,
+                                                                        tokenEndpoint: googleEndpoints.tokenEndpoint)
 
-    
+    // IDトークンの確認
+    let idTokenValidator = IDTokenValidator(expectedAudience: AppConfig.googleClientID)
+    try idTokenValidator.validate(googleTokenResponse.idToken, expectedNonce: nonce)
 
     let idToken = Secret("test")
     let accessToken = Secret("test")

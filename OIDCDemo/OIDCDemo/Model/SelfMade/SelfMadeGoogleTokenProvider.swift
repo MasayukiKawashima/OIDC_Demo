@@ -63,8 +63,8 @@ struct SelfMadeGoogleTokenProvider: GoogleTokenProvider {
     let idTokenValidator = IDTokenValidator(expectedAudience: AppConfig.googleClientID)
     try idTokenValidator.validate(googleTokenResponse.idToken, expectedNonce: nonce)
 
-    let idToken = Secret("test")
-    let accessToken = Secret("test")
-    return GoogleTokens(idToken: idToken, accessToken: accessToken)
+    // GoogleTokensへの変換し、返す
+    print("[SelfMade] fetchVerifiedTokens: 成功")
+    return GoogleTokens(idToken: googleTokenResponse.idToken, accessToken: googleTokenResponse.accessToken)
   }
 }

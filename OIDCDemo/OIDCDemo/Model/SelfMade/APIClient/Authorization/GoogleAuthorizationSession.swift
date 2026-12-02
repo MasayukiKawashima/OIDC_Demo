@@ -119,8 +119,9 @@ final class GoogleAuthorizationSession: NSObject {
       print("[Authorization] コールバックを受信")
       finish(with: .success(callbackURL))
     } else if let sessionError = error as? ASWebAuthenticationSessionError, sessionError.code == .canceledLogin {
-      print("[Authorization] キャンセル")
-      finish(with: .failure(GoogleTokenProviderError.canceled(.closedSignInScreen)))
+      let reason = GoogleTokenProviderError.CancelReason.closedSignInScreen
+      print("[Authorization] キャンセル（\(reason)）")
+      finish(with: .failure(GoogleTokenProviderError.canceled(reason)))
     } else if let error {
       let nsError = error as NSError
       print("[Authorization] 失敗（\(nsError.domain) \(nsError.code)）")

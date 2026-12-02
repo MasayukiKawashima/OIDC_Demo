@@ -68,8 +68,8 @@ struct SignInView: View {
 
       do {
         try await signInPerformer.signIn()
-      } catch GoogleTokenProviderError.canceled {
-        print("[SignIn] キャンセル")
+      } catch GoogleTokenProviderError.canceled(let reason) {
+        print("[SignIn] キャンセル（\(reason)）")
       } catch {
         print("[SignIn] 失敗（\(type(of: error))）")
         errorMessage = "サインインに失敗しました。もう一度お試しください。"

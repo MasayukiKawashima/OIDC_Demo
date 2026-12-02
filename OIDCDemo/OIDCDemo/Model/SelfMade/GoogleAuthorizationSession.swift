@@ -109,6 +109,9 @@ final class GoogleAuthorizationSession: NSObject {
       let code = try authorizationCode(from: callbackURL)
       print("[Authorization] 成功")
       return code
+    } catch GoogleTokenProviderError.canceled(let reason) {
+      print("[Authorization] キャンセル（\(reason)）")
+      throw GoogleTokenProviderError.canceled(reason)
     } catch {
       print("[Authorization] 失敗（\(error)）")
       throw error
@@ -124,7 +127,7 @@ final class GoogleAuthorizationSession: NSObject {
       finish(with: .success(callbackURL))
     } else if let sessionError = error as? ASWebAuthenticationSessionError, sessionError.code == .canceledLogin {
       print("[Authorization] キャンセル")
-      finish(with: .failure(GoogleTokenProviderError.canceled))
+      finish(with: .failure(GoogleTokenProviderError.canceled(.closedSignInScreen)))
     } else if let error {
       let nsError = error as NSError
       print("[Authorization] 失敗（\(nsError.domain) \(nsError.code)）")
@@ -154,6 +157,10 @@ final class GoogleAuthorizationSession: NSObject {
 
     // errorパラメータの有無の確認
     if let errorCode = try queryValue(named: "error", in: queryItems) {
+      // 同意画面での拒否は、画面を閉じたのと同じくキャンセルとして扱う。
+      if errorCode == "access_denied" {
+        throw GoogleTokenProviderError.canceled(.accessDenied)
+      }
       throw GoogleAuthorizationError.authorizationFailed(errorCode)
     }
     // codeの取り出し

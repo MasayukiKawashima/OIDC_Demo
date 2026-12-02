@@ -7,6 +7,8 @@
 
 import Foundation
 
+
+// 自前実装の認可、認証処理
 struct SelfMadeGoogleTokenProvider: GoogleTokenProvider {
 
   // MARK: - Properties

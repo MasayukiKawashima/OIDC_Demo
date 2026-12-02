@@ -10,6 +10,7 @@ import UIKit
 
 /// 認可リクエストを行うクラス
 /// ブラウザでの認可リクエスト1回分。サインインのたびに作り、start() は1回だけ呼ぶ
+/// 作るのは GoogleAuthorizationClient（SelfMadeGoogleTokenProvider からは直接使わない）
 final class GoogleAuthorizationSession: NSObject {
 
   // MARK: - Properties
@@ -30,21 +31,13 @@ final class GoogleAuthorizationSession: NSObject {
 
   // MARK: - Init
 
-  init(
-    authorizationEndpoint: URL,
-    redirectURI: String,
-    state: String,
-    nonce: String,
-    codeChallenge: String,
-    codeChallengeMethod: String,
-    prefersEphemeral: Bool = false
-  ) {
-    self.authorizationEndpoint = authorizationEndpoint
-    self.redirectURI = redirectURI
-    self.state = state
-    self.nonce = nonce
-    self.codeChallenge = codeChallenge
-    self.codeChallengeMethod = codeChallengeMethod
+  init(request: GoogleAuthorizationRequest, prefersEphemeral: Bool) {
+    self.authorizationEndpoint = request.authorizationEndpoint
+    self.redirectURI = request.redirectURI
+    self.state = request.state
+    self.nonce = request.nonce
+    self.codeChallenge = request.codeChallenge
+    self.codeChallengeMethod = request.codeChallengeMethod
     self.prefersEphemeral = prefersEphemeral
 
     super.init()

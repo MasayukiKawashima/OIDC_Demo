@@ -14,18 +14,17 @@ struct SelfMadeGoogleTokenProvider: GoogleTokenProvider {
   // MARK: - Properties
 
   private let discoveryClient: any GoogleDiscoveryClientProtocol
+  private let authorizationClient: any GoogleAuthorizationClientProtocol
   private let tokenExchangeClient: any GoogleTokenExchangeClientProtocol
-  // ブラウザで Safari と Cookie を共有しない（エフェメラル）かどうか
-  private let prefersEphemeral: Bool
 
   // MARK: - Init
 
   init(discoveryClient: any GoogleDiscoveryClientProtocol = GoogleDiscoveryClient(),
-       tokenExchangeClient: any GoogleTokenExchangeClientProtocol = GoogleTokenExchangeClient(),
-       prefersEphemeral: Bool) {
+       authorizationClient: any GoogleAuthorizationClientProtocol = GoogleAuthorizationClient(),
+       tokenExchangeClient: any GoogleTokenExchangeClientProtocol = GoogleTokenExchangeClient()) {
     self.discoveryClient = discoveryClient
+    self.authorizationClient = authorizationClient
     self.tokenExchangeClient = tokenExchangeClient
-    self.prefersEphemeral = prefersEphemeral
   }
 
   // MARK: - fetchVerifiedTokens
@@ -43,17 +42,17 @@ struct SelfMadeGoogleTokenProvider: GoogleTokenProvider {
 
     // リダイレクト URI。認可リクエストとトークン交換で使用
     let redirectURI = "\(AppConfig.googleReversedClientID):/oauth2redirect"
-    // 認可リクエストを行うための環境構築
-    let authorizationSession = GoogleAuthorizationSession(authorizationEndpoint: googleEndpoints.authorizationEndpoint,
+
+    // 認可リクエストの作成
+    let authorizationRequest = GoogleAuthorizationRequest(authorizationEndpoint: googleEndpoints.authorizationEndpoint,
                                                           redirectURI: redirectURI,
                                                           state: state,
                                                           nonce: nonce,
                                                           codeChallenge: pkce.challenge,
-                                                          codeChallengeMethod: pkce.method,
-                                                          prefersEphemeral: prefersEphemeral)
+                                                          codeChallengeMethod: pkce.method)
 
-    // 認可リクエスト開始。ブラウザでサインイン・同意してもらい、認可コードを受け取る
-    let authorizationCode: Secret = try await authorizationSession.start()
+    // 認可リクエスト。ブラウザでサインイン・同意してもらい、認可コードを受け取る
+    let authorizationCode: Secret = try await authorizationClient.authorize(authorizationRequest)
 
     // トークン引き換え
     let googleTokenResponse = try await tokenExchangeClient.fetchTokens(code: authorizationCode,

@@ -60,7 +60,11 @@ struct OIDCDemoApp: App {
     let sessionTokenManager = SessionTokenManager(backend: backend, service: .selfMade)
 
     return AuthService(
-      tokenProvider: SelfMadeGoogleTokenProvider(prefersEphemeral: false),
+
+      // prefersEphemeralに渡すBool値を切り替えた場合に起こること
+      // true：Safari と Cookie を共有しない（毎回パスワード入力、確認アラートなし）
+      // false：共有する（確認アラートが出て、2回目以降はアカウントを選ぶだけ）
+      tokenProvider: SelfMadeGoogleTokenProvider(prefersEphemeral: true),
       profileClient: GooglePeopleAPIClient(),
       revocationClient: GoogleTokenRevocationClient(),
       sessionTokenManager: sessionTokenManager,

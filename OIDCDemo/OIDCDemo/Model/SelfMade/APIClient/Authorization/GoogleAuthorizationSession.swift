@@ -10,7 +10,6 @@ import UIKit
 
 /// 認可リクエストを行うクラス
 /// ブラウザでの認可リクエスト1回分。サインインのたびに作り、start() は1回だけ呼ぶ
-/// 作るのは GoogleAuthorizationClient（SelfMadeGoogleTokenProvider からは直接使わない）
 final class GoogleAuthorizationSession: NSObject {
 
   // MARK: - Properties
@@ -33,7 +32,6 @@ final class GoogleAuthorizationSession: NSObject {
   // MARK: - Methods
   // MARK: - Start
 
-  /// 「リダイレクトで戻ってきた URL を確認し、認可コードを返す。」
   func start(authorizationRequestURL: URL, callbackScheme: String) async throws -> URL {
     // 同じインスタンスでの2回目の呼び出しを止める
     guard !isStarted else {
@@ -79,6 +77,7 @@ final class GoogleAuthorizationSession: NSObject {
         finish(with: .failure(GoogleAuthorizationError.cannotStart))
       }
     }
+    return callbackURL
   }
 
   // MARK: - ASWebAuthenticationSession Completion

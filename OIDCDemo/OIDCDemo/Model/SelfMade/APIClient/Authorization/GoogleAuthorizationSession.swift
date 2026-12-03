@@ -8,7 +8,7 @@
 import AuthenticationServices
 import UIKit
 
-/// 認可リクエストを行うクラス
+/// ブラウザで認可 URL を開き、戻ってきた URL を返すクラス
 /// ブラウザでの認可リクエスト1回分。サインインのたびに作り、start() は1回だけ呼ぶ
 final class GoogleAuthorizationSession: NSObject {
 
@@ -23,7 +23,7 @@ final class GoogleAuthorizationSession: NSObject {
 
   // MARK: - Init
 
-  init( prefersEphemeral: Bool) {
+  init(prefersEphemeral: Bool) {
     self.prefersEphemeral = prefersEphemeral
 
     super.init()
@@ -32,6 +32,8 @@ final class GoogleAuthorizationSession: NSObject {
   // MARK: - Methods
   // MARK: - Start
 
+  /// ブラウザで認可 URL を開き、callbackScheme の URL へリダイレクトされたら、その URL をそのまま返す
+  /// 画面を閉じた場合は GoogleTokenProviderError.canceled、開始できない場合などは GoogleAuthorizationError を投げる
   func start(authorizationRequestURL: URL, callbackScheme: String) async throws -> URL {
     // 同じインスタンスでの2回目の呼び出しを止める
     guard !isStarted else {

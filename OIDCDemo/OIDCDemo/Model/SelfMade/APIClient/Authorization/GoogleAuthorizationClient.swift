@@ -10,6 +10,8 @@ import Foundation
 
 /// 認可リクエストの窓口。
 /// 呼ばれるたびに GoogleAuthorizationSession を新しく作り、ブラウザでのやり取りを1回行う
+/// /// 他の APIClient と違い nonisolated にしていない。UIKit を使う GoogleAuthorizationSession が MainActor のため、
+/// それを作って呼び出すこの Client も MainActor のままにしている
 struct GoogleAuthorizationClient: GoogleAuthorizationClientProtocol {
 
   // MARK: - Properties
@@ -24,13 +26,7 @@ struct GoogleAuthorizationClient: GoogleAuthorizationClientProtocol {
 
   // MARK: - Authorize
 
-  func authorize(authorizationEndpoint: URL,
-                 redirectURI: String,
-                 state: String,
-                 nonce: String,
-                 codeChallenge: String,
-                 codeChallengeMethod: String,
-  ) async throws -> Secret {
+  func authorize(authorizationEndpoint: URL,redirectURI: String,state: String,nonce: String,codeChallenge: String,codeChallengeMethod: String) async throws -> Secret {
 
     // 認可URL組み立て
     let url = try authorizationRequestURL(authorizationEndpoint: authorizationEndpoint,
@@ -39,6 +35,7 @@ struct GoogleAuthorizationClient: GoogleAuthorizationClientProtocol {
                                           nonce: nonce,
                                           codeChallenge: codeChallenge,
                                           codeChallengeMethod: codeChallengeMethod)
+    
     // redirect_uri からスキーム（逆順クライアントID）を取り出す
     let scheme = try callbackScheme(redirectURI: redirectURI)
 
@@ -68,6 +65,7 @@ struct GoogleAuthorizationClient: GoogleAuthorizationClientProtocol {
   private func authorizationRequestURL(authorizationEndpoint: URL,redirectURI: String,state: String,nonce: String,codeChallenge: String,codeChallengeMethod: String) throws -> URL {
     // ベース
     guard var urlComponents = URLComponents(url: authorizationEndpoint, resolvingAgainstBaseURL: false) else {
+      print("[Authorization] 失敗（認可エンドポイントを読めない）")
       throw GoogleAuthorizationError.invalidAuthorizationURL
     }
 
@@ -87,6 +85,7 @@ struct GoogleAuthorizationClient: GoogleAuthorizationClientProtocol {
     urlComponents.queryItems = (urlComponents.queryItems ?? []) + parameters
 
     guard let url = urlComponents.url else {
+      print("[Authorization] 失敗（認可 URL を組み立てられない）")
       throw GoogleAuthorizationError.invalidAuthorizationURL
     }
     return url
@@ -96,6 +95,7 @@ struct GoogleAuthorizationClient: GoogleAuthorizationClientProtocol {
   /// ASWebAuthenticationSession は、このスキームの URL へリダイレクトされると、ブラウザを閉じて完了ハンドラーを呼ぶ
   private func callbackScheme(redirectURI: String) throws -> String {
     guard let scheme = URLComponents(string: redirectURI)?.scheme else {
+      print("[Authorization] 失敗（redirect_uri からスキームを取り出せない）")
       throw GoogleAuthorizationError.invalidRedirectURI
     }
     return scheme
@@ -135,7 +135,6 @@ struct GoogleAuthorizationClient: GoogleAuthorizationClientProtocol {
 
   /// 戻ってきた URL が、クエリとフラグメントを除いて redirect_uri と一致するか
   private func matchesRedirectURI(callbackURL: URL, expectedURI: String) -> Bool {
-
     // queryとfragmentを取り除くため、一旦検証対象のURLをURLComponentsに変換
     guard var target = URLComponents(url: callbackURL, resolvingAgainstBaseURL: false) else {
       return false

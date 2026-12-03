@@ -14,13 +14,6 @@ import UIKit
 final class GoogleAuthorizationSession: NSObject {
 
   // MARK: - Properties
-
-  private let authorizationEndpoint: URL
-  private let redirectURI: String
-  private let state: String
-  private let nonce: String
-  private let codeChallenge: String
-  private let codeChallengeMethod: String
   private let prefersEphemeral: Bool
 
   private var session: ASWebAuthenticationSession?
@@ -31,13 +24,7 @@ final class GoogleAuthorizationSession: NSObject {
 
   // MARK: - Init
 
-  init(authorizationEndpoint: URL,redirectURI: String,state: String,nonce: String,codeChallenge: String,codeChallengeMethod: String, prefersEphemeral: Bool) {
-    self.authorizationEndpoint = authorizationEndpoint
-    self.redirectURI = redirectURI
-    self.state = state
-    self.nonce = nonce
-    self.codeChallenge = codeChallenge
-    self.codeChallengeMethod = codeChallengeMethod
+  init( prefersEphemeral: Bool) {
     self.prefersEphemeral = prefersEphemeral
 
     super.init()
@@ -47,7 +34,7 @@ final class GoogleAuthorizationSession: NSObject {
   // MARK: - Start
 
   /// 「リダイレクトで戻ってきた URL を確認し、認可コードを返す。」
-  func start() async throws -> Secret {
+  func start(authorizationRequestURL: URL, callbackScheme: String) async throws -> URL {
     // 同じインスタンスでの2回目の呼び出しを止める
     guard !isStarted else {
       throw GoogleAuthorizationError.alreadyStarted
@@ -57,10 +44,6 @@ final class GoogleAuthorizationSession: NSObject {
     // ブラウザを開く前に、失敗し得る準備をすべて済ませる
     // 表示先のウインドウを探す
     let anchor = try findPresentationAnchor()
-    // 認可 URL を組み立てる
-    let url = try authorizationRequestURL()
-    // redirect_uri からスキーム（逆順クライアントID）を取り出す
-    let callbackScheme = try callbackScheme()
     self.anchor = anchor
 
     // ブラウザを開き、完了ハンドラーで resume されるまで待つ
@@ -74,7 +57,7 @@ final class GoogleAuthorizationSession: NSObject {
 
       // ASWebAuthenticationSession（ブラウザ）を作る
       let session = ASWebAuthenticationSession(
-        url: url,
+        url: authorizationRequestURL,
         callback: .customScheme(callbackScheme)
       ) { callbackURL, error in
         // ブラウザでのやり取りが終わったときに呼ばれる
@@ -95,19 +78,6 @@ final class GoogleAuthorizationSession: NSObject {
         print("[Authorization] 失敗（開始できない）")
         finish(with: .failure(GoogleAuthorizationError.cannotStart))
       }
-    }
-
-    // 戻りURLの各種検証を行い、問題がなければ認可コードをリターン
-    do {
-      let code = try authorizationCode(from: callbackURL)
-      print("[Authorization] 成功")
-      return code
-    } catch GoogleTokenProviderError.canceled(let reason) {
-      print("[Authorization] キャンセル（\(reason)）")
-      throw GoogleTokenProviderError.canceled(reason)
-    } catch {
-      print("[Authorization] 失敗（\(error)）")
-      throw error
     }
   }
 
@@ -132,93 +102,7 @@ final class GoogleAuthorizationSession: NSObject {
     }
   }
 
-  // MARK: - 検証
-  /// 戻りURLの検証と認可コードの抽出
-  private func authorizationCode(from callbackURL: URL) throws -> Secret {
-    // 戻りURLがredirect_uriと一致するか
-    guard matchesRedirectURI(callbackURL: callbackURL),
-          let components = URLComponents(url: callbackURL, resolvingAgainstBaseURL: false) else {
-      throw GoogleAuthorizationError.unexpectedCallback
-    }
-    print("[Authorization] redirect_uri: 一致")
-    let queryItems = components.queryItems ?? []
-
-    // stateの照合
-    guard try queryValue(named: "state", in: queryItems) == state else {
-      throw GoogleAuthorizationError.stateMismatch
-    }
-    print("[Authorization] state: OK")
-
-    // errorパラメータの有無の確認
-    if let errorCode = try queryValue(named: "error", in: queryItems) {
-      // 同意画面での拒否は、画面を閉じたのと同じくキャンセルとして扱う。
-      if errorCode == "access_denied" {
-        throw GoogleTokenProviderError.canceled(.accessDenied)
-      }
-      throw GoogleAuthorizationError.authorizationFailed(errorCode)
-    }
-    // codeの取り出し
-    guard let code = try queryValue(named: "code", in: queryItems), !code.isEmpty else {
-      throw GoogleAuthorizationError.missingCode
-    }
-    // Secretで包んでReturn
-    return Secret(code)
-  }
-
-  /// 戻ってきた URL が、クエリとフラグメントを除いて redirect_uri と一致するか
-  private func matchesRedirectURI(callbackURL: URL) -> Bool {
-
-    // queryとfragmentを取り除くため、一旦検証対象のURLをURLComponentsに変換
-    guard var target = URLComponents(url: callbackURL, resolvingAgainstBaseURL: false) else {
-      return false
-    }
-    target.query = nil
-    target.fragment = nil
-
-    let expectedURI = self.redirectURI
-
-    // 検証
-    return target.string == expectedURI
-  }
-
   // MARK: - HelperMethods
-
-  /// リクエストURL組み立て
-  private func authorizationRequestURL() throws -> URL {
-    // ベース
-    guard var urlComponents = URLComponents(url: authorizationEndpoint, resolvingAgainstBaseURL: false) else {
-      throw GoogleAuthorizationError.invalidAuthorizationURL
-    }
-
-    // クエリパラメータ
-    let parameters = [
-      URLQueryItem(name: "client_id", value: AppConfig.googleClientID),
-      URLQueryItem(name: "redirect_uri", value: redirectURI),
-      URLQueryItem(name: "response_type", value: "code"),
-      URLQueryItem(name: "scope", value: "openid profile"),
-      URLQueryItem(name: "state", value: state),
-      URLQueryItem(name: "nonce", value: nonce),
-      URLQueryItem(name: "code_challenge", value: codeChallenge),
-      URLQueryItem(name: "code_challenge_method", value: codeChallengeMethod),
-    ]
-
-    // パラメータ埋め込み
-    urlComponents.queryItems = (urlComponents.queryItems ?? []) + parameters
-
-    guard let url = urlComponents.url else {
-      throw GoogleAuthorizationError.invalidAuthorizationURL
-    }
-    return url
-  }
-
-  /// redirect_uri からスキーム（逆順クライアントID）を取り出す
-  /// ASWebAuthenticationSession は、このスキームの URL へリダイレクトされると、ブラウザを閉じて完了ハンドラーを呼ぶ
-  private func callbackScheme() throws -> String {
-    guard let scheme = URLComponents(string: redirectURI)?.scheme else {
-      throw GoogleAuthorizationError.invalidRedirectURI
-    }
-    return scheme
-  }
 
   /// 前面にあるシーンのキーウインドウを探す
   private func findPresentationAnchor() throws -> ASPresentationAnchor {
@@ -239,16 +123,6 @@ final class GoogleAuthorizationSession: NSObject {
     continuation = nil
     session = nil
     anchor = nil
-  }
-
-  /// クエリから、指定した名前のパラメータの値を取り出す。
-  /// ない場合は nil、同じ名前が2つ以上ある場合は失敗にする。
-  private func queryValue(named name: String, in queryItems: [URLQueryItem]) throws -> String? {
-    let matches = queryItems.filter { $0.name == name }
-    guard matches.count <= 1 else {
-      throw GoogleAuthorizationError.duplicateParameter
-    }
-    return matches.first?.value
   }
 }
 

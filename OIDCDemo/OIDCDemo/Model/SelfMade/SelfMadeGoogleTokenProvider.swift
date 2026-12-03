@@ -43,16 +43,13 @@ struct SelfMadeGoogleTokenProvider: GoogleTokenProvider {
     // リダイレクト URI。認可リクエストとトークン交換で使用
     let redirectURI = "\(AppConfig.googleReversedClientID):/oauth2redirect"
 
-    // 認可リクエストの作成
-    let authorizationRequest = GoogleAuthorizationRequest(authorizationEndpoint: googleEndpoints.authorizationEndpoint,
-                                                          redirectURI: redirectURI,
-                                                          state: state,
-                                                          nonce: nonce,
-                                                          codeChallenge: pkce.challenge,
-                                                          codeChallengeMethod: pkce.method)
-
     // 認可リクエスト。ブラウザでサインイン・同意してもらい、認可コードを受け取る
-    let authorizationCode: Secret = try await authorizationClient.authorize(authorizationRequest)
+    let authorizationCode: Secret = try await authorizationClient.authorize(authorizationEndpoint: googleEndpoints.authorizationEndpoint,
+                                                                            redirectURI: redirectURI,
+                                                                            state: state,
+                                                                            nonce: nonce,
+                                                                            codeChallenge: pkce.challenge,
+                                                                            codeChallengeMethod: pkce.method)
 
     // トークン引き換え
     let googleTokenResponse = try await tokenExchangeClient.fetchTokens(code: authorizationCode,

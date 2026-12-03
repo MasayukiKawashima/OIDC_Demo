@@ -31,13 +31,13 @@ final class GoogleAuthorizationSession: NSObject {
 
   // MARK: - Init
 
-  init(request: GoogleAuthorizationRequest, prefersEphemeral: Bool) {
-    self.authorizationEndpoint = request.authorizationEndpoint
-    self.redirectURI = request.redirectURI
-    self.state = request.state
-    self.nonce = request.nonce
-    self.codeChallenge = request.codeChallenge
-    self.codeChallengeMethod = request.codeChallengeMethod
+  init(authorizationEndpoint: URL,redirectURI: String,state: String,nonce: String,codeChallenge: String,codeChallengeMethod: String, prefersEphemeral: Bool) {
+    self.authorizationEndpoint = authorizationEndpoint
+    self.redirectURI = redirectURI
+    self.state = state
+    self.nonce = nonce
+    self.codeChallenge = codeChallenge
+    self.codeChallengeMethod = codeChallengeMethod
     self.prefersEphemeral = prefersEphemeral
 
     super.init()

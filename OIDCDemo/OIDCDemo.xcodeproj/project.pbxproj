@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		FA8A1D8330C26AF9004F9560 /* AppAuth in Frameworks */ = {isa = PBXBuildFile; productRef = FA8A1D8230C26AF9004F9560 /* AppAuth */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		FA3BB23130943F6700CE1E3D /* OIDCDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OIDCDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FA3BB267309441AC00CE1E3D /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Config.xcconfig; path = ../Config.xcconfig; sourceTree = SOURCE_ROOT; };
@@ -37,6 +41,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FA8A1D8330C26AF9004F9560 /* AppAuth in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -49,6 +54,7 @@
 				FA3BB23330943F6700CE1E3D /* OIDCDemo */,
 				FA3BB23230943F6700CE1E3D /* Products */,
 				FA3BB267309441AC00CE1E3D /* Config.xcconfig */,
+				FA8A1D8130C26AF9004F9560 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -58,6 +64,13 @@
 				FA3BB23130943F6700CE1E3D /* OIDCDemo.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		FA8A1D8130C26AF9004F9560 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -80,6 +93,7 @@
 			);
 			name = OIDCDemo;
 			packageProductDependencies = (
+				FA8A1D8230C26AF9004F9560 /* AppAuth */,
 			);
 			productName = OIDCDemo;
 			productReference = FA3BB23130943F6700CE1E3D /* OIDCDemo.app */;
@@ -109,6 +123,9 @@
 			);
 			mainGroup = FA3BB22830943F6700CE1E3D;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				FA8A1D8030C269D9004F9560 /* XCRemoteSwiftPackageReference "AppAuth-iOS" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = FA3BB23230943F6700CE1E3D /* Products */;
 			projectDirPath = "";
@@ -345,6 +362,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		FA8A1D8030C269D9004F9560 /* XCRemoteSwiftPackageReference "AppAuth-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/openid/AppAuth-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		FA8A1D8230C26AF9004F9560 /* AppAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FA8A1D8030C269D9004F9560 /* XCRemoteSwiftPackageReference "AppAuth-iOS" */;
+			productName = AppAuth;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = FA3BB22930943F6700CE1E3D /* Project object */;
 }

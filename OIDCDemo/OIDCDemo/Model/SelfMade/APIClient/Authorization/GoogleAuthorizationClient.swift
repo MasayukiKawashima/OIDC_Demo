@@ -10,7 +10,7 @@ import Foundation
 
 /// 認可リクエストの窓口。
 /// 呼ばれるたびに GoogleAuthorizationSession を新しく作り、ブラウザでのやり取りを1回行う
-/// /// 他の APIClient と違い nonisolated にしていない。UIKit を使う GoogleAuthorizationSession が MainActor のため、
+/// 他の APIClient と違い nonisolated にしていない。UIKit を使う GoogleAuthorizationSession が MainActor のため、
 /// それを作って呼び出すこの Client も MainActor のままにしている
 struct GoogleAuthorizationClient: GoogleAuthorizationClientProtocol {
 

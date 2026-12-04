@@ -15,14 +15,43 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
 
   private let expectedIssuer = "https://accounts.google.com"
 
+  private let redirectURL: URL
+
+  // MARK: - Init
+
+  init() {
+    guard let redirectURL = URL(string: "\(AppConfig.googleReversedClientID):/oauth2redirect") else {
+      preconditionFailure("リダイレクトURIを組み立てられません。Config.xcconfig を確認してください")
+    }
+    self.redirectURL = redirectURL
+  }
+
   // MARK: - fetchVerifiedTokens
 
   func fetchVerifiedTokens() async throws -> GoogleTokens {
     print("[AppAuth] fetchVerifiedTokens: 開始")
 
-    // ② Discovery。確認済みの OIDServiceConfiguration を受け取る
+    // Discoveryとセッションし、確認済みのOIDServiceConfigurationを作成
     let configuration = try await fetchConfiguration()
 
+    // 認可リクエストの組み立て
+    let authorizationRequest = OIDAuthorizationRequest(configuration: configuration,
+                                                       clientId: AppConfig.googleClientID,
+                                                       scopes: [OIDScopeOpenID, OIDScopeProfile],
+                                                       redirectURL: redirectURL,
+                                                       responseType: OIDResponseTypeCode,
+                                                       additionalParameters: nil)
+
+    // リクエスト内の検証目的の要素が正しく生成できているかを確認
+    // AppAuth は乱数の生成に失敗すると、エラーにせず state・nonce・code_verifier を nil のまま進める。
+    // そのまま進むと、state の照合が「両方 nil で一致として通り、nonce の照合も行われないため、ここで止める
+    guard authorizationRequest.state != nil,
+          authorizationRequest.nonce != nil,
+          authorizationRequest.codeVerifier != nil,
+          authorizationRequest.codeChallenge != nil else {
+      print("[Authorization] 失敗（state・nonce・PKCE を生成できない）")
+      throw AppAuthGoogleTokenProviderError.authorizationRequestGenerationFailed
+    }
     // GoogleTokensが返せる段階まできたらこのエラースローは消す
     throw AppAuthGoogleTokenProviderError.notImplemented
   }
@@ -34,11 +63,11 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
     let issuerURL = URL(string: expectedIssuer)!
 
     // OIDServiceConfigurationとはIdPの各種エンドポイントがまとめられているクラス
-    // 作成するには、OIDAuthorizationService.discoverConfiguration(forIssuer:)（ディスカバリとのセッションメソッド）で作るか
-    // 自身でエンドポイントを一つずつ設定し初期化して作る
+    // 作成するにはOIDAuthorizationService.discoverConfiguration(forIssuer:)（Discoveryとのセッションメソッド）で作るか
+    // 自身でエンドポイントのURLを一つずつ設定し初期化して作る
     let configuration: OIDServiceConfiguration
     do {
-      // discoverConfiguration(forIssuer:) は、次の処理を内部で行う
+      // discoverConfiguration(forIssuer:) は次の処理を内部で行う
       // URLの組み立て（issuer に /.well-known/openid-configuration を付ける）、
       // GET の通信（AppAuthNetworkConfiguration で設定した URLSession を使う）、
       // 通信エラーとステータスコードの確認、JSON の読み込みと必須の項目の確認、
@@ -56,7 +85,7 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
     try validateIssuer(of: configuration)
     // httpsであることはOIDCにおいて、IdP側の要件なのでクライアント側で確認することはマストではないが、一応確認
     try validateEndpoints(of: configuration)
-
+    
     print("[Discovery] 取得成功")
     return configuration
   }

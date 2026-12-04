@@ -15,12 +15,14 @@ nonisolated enum AppAuthGoogleTokenProviderError: Error {
 
   // MARK: -  Discovery
 
-  /// Discovery の取得に失敗した（AppAuth のエラーの外側のドメインとコード）
   case discoveryFailed(domain: String, code: Int)
-  /// Discovery の issuer が期待した値と一致しない
   case discoveryInvalidIssuer
-  /// Discovery のエンドポイントが https の URL ではない
   case discoveryInvalidEndpoint
+
+
+  // MARK: - AuthorizationRequest
+
+  case authorizationRequestGenerationFailed
 
   // MARK: - 仮のケース
   /// 仮のケース。AppAuth版が完了したら削除する

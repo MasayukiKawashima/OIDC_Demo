@@ -22,10 +22,13 @@ struct OIDCDemoApp: App {
     // Keychain の項目の初回削除処理
     // Keychain を読むどの処理よりも先に呼ぶ（false なら起動時の復元をしない）
     let restoresSession = FirstLaunchKeychainReset.run()
-    // モックバックエンド構築
+    // モックバックエンド構築（2つの実装で共通）
     let backend = Self.makeBackend()
+    // AppAuth が通信に使う URLSession の設定（AppAuth 全体に効くため、起動時に1回だけ行う）
+    AppAuthNetworkConfiguration.apply()
     // authServiceの構築
-    let authService = Self.makeSelfMadeAuthService(backend: backend, restoresSession: restoresSession)
+    // 一時的に AppAuth版を使う（手順3の切り替えで置き換える）
+    let authService = Self.makeAuthService(implementation: .appAuth, backend: backend, restoresSession: restoresSession)
     // sessionStateModelの構築
     let sessionState = SessionStateModel(authService: authService)
     _sessionState = State(initialValue: sessionState)
@@ -44,7 +47,7 @@ struct OIDCDemoApp: App {
 
   // MARK: - 依存関係の組み立ての処理（コンポジションルート）
 
-  // MARK: - 共通
+  // MARK: - BackEnd組み立て
 
   /// バックエンド（モック）とのやり取りの窓口を作る。自前実装とAppAuth版で共通。
   private static func makeBackend() -> BackendClient {
@@ -53,18 +56,18 @@ struct OIDCDemoApp: App {
     return BackendClient(server: server)
   }
 
-  // MARK:  - 自前実装
+  // MARK: - AuthService
 
-  private static func makeSelfMadeAuthService(backend: BackendClient, restoresSession: Bool) -> AuthService {
+  /// 指定した実装の AuthService を作る。
+  /// 2つの実装で違うのは、GoogleTokenProvider と自社トークンの保存先だけで、それ以外の部品は共通。
+  private static func makeAuthService(implementation: AuthImplementation,
+                                      backend: BackendClient,
+                                      restoresSession: Bool) -> AuthService {
     // 自社トークンの保存先は、実装ごとに分ける
-    let sessionTokenManager = SessionTokenManager(backend: backend, service: .selfMade)
+    let sessionTokenManager = SessionTokenManager(backend: backend, service: implementation.keychainService)
 
     return AuthService(
-
-      // prefersEphemeralに渡すBool値を切り替えた場合に起こること
-      // true：Safari と Cookie を共有しない（毎回パスワード入力、確認アラートなし）
-      // false：共有する（確認アラートが出て、2回目以降はアカウントを選ぶだけ）
-      tokenProvider: SelfMadeGoogleTokenProvider(authorizationClient: GoogleAuthorizationClient(prefersEphemeral: true)),
+      tokenProvider: makeTokenProvider(implementation),
       profileClient: GooglePeopleAPIClient(),
       revocationClient: GoogleTokenRevocationClient(),
       sessionTokenManager: sessionTokenManager,
@@ -73,7 +76,18 @@ struct OIDCDemoApp: App {
     )
   }
 
-  // MARK: - AppAuth-iOS実装
+  /// 実装ごとの GoogleTokenProvider を作る。
+  private static func makeTokenProvider(_ implementation: AuthImplementation) -> any GoogleTokenProvider {
+    switch implementation {
+    case .selfMade:
+      // prefersEphemeralに渡すBool値を切り替えた場合に起こること
+      // true：Safari と Cookie を共有しない（毎回パスワード入力、確認アラートなし）
+      // false：共有する（確認アラートが出て、2回目以降はアカウントを選ぶだけ）
+      return SelfMadeGoogleTokenProvider(authorizationClient: GoogleAuthorizationClient(prefersEphemeral: true))
+    case .appAuth:
+      return AppAuthGoogleTokenProvider()
+    }
+  }
 
 }
 

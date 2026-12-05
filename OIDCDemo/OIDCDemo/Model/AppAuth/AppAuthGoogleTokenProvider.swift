@@ -52,6 +52,8 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
       print("[Authorization] 失敗（state・nonce・PKCE を生成できない）")
       throw AppAuthGoogleTokenProviderError.authorizationRequestGenerationFailed
     }
+
+    
     // GoogleTokensが返せる段階まできたらこのエラースローは消す
     throw AppAuthGoogleTokenProviderError.notImplemented
   }
@@ -85,7 +87,7 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
     try validateIssuer(of: configuration)
     // httpsであることはOIDCにおいて、IdP側の要件なのでクライアント側で確認することはマストではないが、一応確認
     try validateEndpoints(of: configuration)
-    
+
     print("[Discovery] 取得成功")
     return configuration
   }

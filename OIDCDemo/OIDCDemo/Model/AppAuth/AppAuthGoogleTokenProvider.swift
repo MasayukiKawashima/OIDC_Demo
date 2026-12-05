@@ -52,8 +52,12 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
       print("[Authorization] 失敗（state・nonce・PKCE を生成できない）")
       throw AppAuthGoogleTokenProviderError.authorizationRequestGenerationFailed
     }
-
     
+    // 認可リクエストのためのクラスを作成
+    let externalUserAgentSession = AppAuthExternalUserAgentSession(prefersEphemeral: true)
+    // 認可リクエスト実行
+    let authorizationResponse = try await externalUserAgentSession.start(request: authorizationRequest)
+
     // GoogleTokensが返せる段階まできたらこのエラースローは消す
     throw AppAuthGoogleTokenProviderError.notImplemented
   }

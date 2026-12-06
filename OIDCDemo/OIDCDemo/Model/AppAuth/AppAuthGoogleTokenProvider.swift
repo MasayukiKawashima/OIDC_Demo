@@ -101,7 +101,9 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
     try validateTokenResponse(tokenResponse)
 
     print("[TokenExchange] 成功")
+    // IDトークンの確認（iss・aud・exp・iat・nonce）は、AppAuth が perform の中で済ませている。
 
+    
 
     // GoogleTokensが返せる段階まできたらこのエラースローは消す
     throw AppAuthGoogleTokenProviderError.notImplemented

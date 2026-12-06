@@ -77,6 +77,32 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
 
     print("[Authorization] 成功")
 
+    // トークンリクエストの組み立て
+    // 認可コード、リダイレクトURI、client_id、code_verifier は、元の認可リクエストとレスポンスから AppAuth が詰める
+    // AppAuth3.1.0 はtokenExchangeRequest() nil を返す経路を持たない（作れない場合は例外になる）が、宣言は nullable のため、
+    // 将来の版で nil を返すようになった場合に備えて確かめる
+    guard let tokenRequest = authorizationResponse.tokenExchangeRequest() else {
+      print("[TokenExchange] 失敗（トークンリクエストを作成できない）")
+      throw AppAuthGoogleTokenProviderError.tokenExchangeRequestGenerationFailed
+    }
+
+    let tokenResponse: OIDTokenResponse
+    do {
+      tokenResponse = try await performTokenRequest(tokenRequest,
+                                                    originalAuthorizationResponse: authorizationResponse)
+    } catch let error as AppAuthGoogleTokenProviderError {
+      // アプリ側の失敗（レスポンスもエラーもない）は変換せずにそのまま投げる
+      throw error
+    } catch {
+      throw convertTokenExchangeError(error)
+    }
+
+    // AppAuth が確かめない項目を、自前実装と同じ範囲で確認
+    try validateTokenResponse(tokenResponse)
+
+    print("[TokenExchange] 成功")
+
+    
     // GoogleTokensが返せる段階まできたらこのエラースローは消す
     throw AppAuthGoogleTokenProviderError.notImplemented
   }
@@ -183,5 +209,71 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
     }
     print("[Authorization] state: OK")
     return true
+  }
+
+  // MARK: - TokenExchange
+
+  /// perform を async に包む
+  private func performTokenRequest(_ request: OIDTokenRequest,
+                                   originalAuthorizationResponse: OIDAuthorizationResponse) async throws -> OIDTokenResponse {
+    try await withCheckedThrowingContinuation { continuation in
+      OIDAuthorizationService.perform(request,
+                                      originalAuthorizationResponse: originalAuthorizationResponse) { tokenResponse, error in
+        if let tokenResponse {
+          continuation.resume(returning: tokenResponse)
+        } else if let error {
+          continuation.resume(throwing: error)
+        } else {
+          // 3.1.0 では起こらない。引数が型の上では両方 nil になり得るため、continuation を必ず再開する保険
+          print("[TokenExchange] 失敗（レスポンスもエラーもない）")
+          continuation.resume(throwing: AppAuthGoogleTokenProviderError.tokenExchangeMissingResponse)
+        }
+      }
+    }
+  }
+
+  /// perform のエラーを、トークン交換の失敗かIDトークンの確認の失敗かに分けて変換する
+  /// AppAuthはトークンリクエストとIDトークンの確認の両方をperformメソッドでおこなうため、この二つの処理のエラーが投げられる
+  private func convertTokenExchangeError(_ error: any Error) -> AppAuthGoogleTokenProviderError {
+    let nsError = error as NSError
+
+    // IDトークン確認処理の失敗：IDトークンを解析できない（-14）、確認に失敗した（-15）
+    let idTokenErrorCodes = [
+      OIDErrorCode.idTokenParsingError.rawValue,
+      OIDErrorCode.idTokenFailedValidationError.rawValue
+    ]
+    if nsError.domain == OIDGeneralErrorDomain, idTokenErrorCodes.contains(nsError.code) {
+      print("[IDToken] 失敗（\(nsError.domain)：\(nsError.code)）")
+      return .idTokenValidationFailed(domain: nsError.domain, code: nsError.code)
+    }
+
+    // トークンリクエストの失敗：通信エラー（-5）、200以外（-6）、JSON を読めない（-7）、
+    // エラー応答（OIDOAuthTokenErrorDomain。invalid_grant は -10 など）
+    // OIDOAuthTokenErrorDomain の userInfo にはエラー応答の内容が入るため、ドメインとコードだけを出す
+    print("[TokenExchange] 失敗（\(nsError.domain)：\(nsError.code)）")
+    return .tokenExchangeFailed(domain: nsError.domain, code: nsError.code)
+  }
+
+  /// トークンレスポンスの内容の確認（自前実装の validateTokenResponseBody と同じ範囲）
+  /// AppAuth は token_type を確かめない。id_token がないと IDトークンの確認ごと飛ばして成功にし、
+  /// access_token が空でも通すため、ここで確かめる
+  /// 値は取り出さず、比べるだけにする
+  private func validateTokenResponse(_ tokenResponse: OIDTokenResponse) throws {
+    guard tokenResponse.tokenType?.lowercased() == "bearer" else {
+      print("[TokenExchange] 失敗（不正なtokenType）")
+      throw AppAuthGoogleTokenProviderError.tokenExchangeInvalidTokenType
+    }
+
+    guard tokenResponse.idToken?.isEmpty == false else {
+      print("[TokenExchange] 失敗（idTokenが空）")
+      throw AppAuthGoogleTokenProviderError.tokenExchangeMissingToken
+    }
+
+    guard tokenResponse.accessToken?.isEmpty == false else {
+      print("[TokenExchange] 失敗（accessTokenが空）")
+      throw AppAuthGoogleTokenProviderError.tokenExchangeMissingToken
+    }
+
+    print("[TokenExchange] OIDTokenResponseの確認: OK")
   }
 }

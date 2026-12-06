@@ -101,12 +101,13 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
     try validateTokenResponse(tokenResponse)
 
     print("[TokenExchange] 成功")
-    // IDトークンの確認（iss・aud・exp・iat・nonce）は、AppAuth が perform の中で済ませている。
+    // IDトークンの確認（iss・aud・exp・iat・nonce）は、AppAuth が perform の中で済ませている
 
-    
-
-    // GoogleTokensが返せる段階まできたらこのエラースローは消す
-    throw AppAuthGoogleTokenProviderError.notImplemented
+    // GoogleTokensのリターン
+    // idToken・accessToken は validateTokenResponse で nil・空でないことを確認済み
+    print("[AppAuth] fetchVerifiedTokens: 成功")
+    return GoogleTokens(idToken: Secret(tokenResponse.idToken!),
+                        accessToken: Secret(tokenResponse.accessToken!))
   }
 
   // MARK: - Discovery

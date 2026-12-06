@@ -58,13 +58,23 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
     do {
       authorizationResponse = try await externalUserAgentSession.start(request: authorizationRequest)
     } catch let error as AppAuthExternalUserAgentSessionError {
-      // 保持用のクラスの失敗は、変換せずにそのまま投げる
+      // AppAuthExternalUserAgentSession自身の失敗は変換せずにそのまま投げる
       throw error
     } catch {
-      // AppAuth のエラーを、キャンセルか AppAuthGoogleTokenProviderError に変換する
+      // AppAuthが投げてきたエラーを、キャンセルか失敗かに変換する
       // state は上の guard で nil でないことを確認済み
       throw convertAuthorizationError(error, expectedState: authorizationRequest.state!)
     }
+
+    // レスポンスに認可コードが含まれているかを確認
+    // AppAuth は戻りURLに code があるかを確かめないため、response があっても authorizationCode が nil のことがある
+    // この現象は正規の Google の応答では起こらないが、仕様と違う応答や偽の戻りURLでは起こり得る
+    // code がないまま tokenExchangeRequest() を呼ぶと、nil ではなく例外になりアプリが落ちるため、ここで止める
+    guard authorizationResponse.authorizationCode != nil else {
+      print("[Authorization] 失敗（認可コードがない）")
+      throw AppAuthGoogleTokenProviderError.authorizationMissingCode
+    }
+
     print("[Authorization] 成功")
 
     // GoogleTokensが返せる段階まできたらこのエラースローは消す

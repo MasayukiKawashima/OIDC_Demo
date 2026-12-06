@@ -24,7 +24,7 @@ nonisolated enum AppAuthGoogleTokenProviderError: Error {
 
   case authorizationRequestGenerationFailed
   case authorizationFailed(domain: String, code: Int)
-
+  case authorizationMissingCode
 
   // MARK: - 仮のケース
   /// 仮のケース。AppAuth版が完了したら削除する

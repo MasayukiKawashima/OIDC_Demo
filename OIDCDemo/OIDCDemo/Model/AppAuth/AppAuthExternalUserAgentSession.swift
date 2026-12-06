@@ -78,13 +78,18 @@ final class AppAuthExternalUserAgentSession {
   /// present のコールバックの結果を、成功・失敗に振り分ける
   private func handleCompletion(response: OIDAuthorizationResponse?, error: (any Error)?) {
     if let response {
+      // 成功
+      // ここでの成功とはAppAuth がフローを response 付きで終えたということ
+      // response付きで終えたということは、リダイレクトURI、error がないこと、state の一致をAppAuthが確認済みということで
+      // セッションがほぼほぼ成功したということだが、認可コード含まれているかどうかを一応確認したいのでそれはAppAuthGoogleTokenProviderで行う
       print("[Authorization] コールバックを受信")
       finish(with: .success(response))
     } else if let error {
-      // AppAuth の NSError は userInfo にエラー応答の内容が入るため、ここでは出力しない
-      // キャンセルと失敗への変換、ドメインとコードの出力は⑤で行う
+      // エラー
+      // キャンセルと失敗への変換、ドメインとコードの出力はAppAuthGoogleTokenProviderで行う
       finish(with: .failure(error))
     } else {
+      // 原因不明の失敗
       print("[Authorization] 失敗（レスポンスもエラーもない）")
       finish(with: .failure(AppAuthExternalUserAgentSessionError.missingResponse))
     }

@@ -20,9 +20,11 @@ nonisolated enum AppAuthGoogleTokenProviderError: Error {
   case discoveryInvalidEndpoint
 
 
-  // MARK: - AuthorizationRequest
+  // MARK: - Authorization
 
   case authorizationRequestGenerationFailed
+  case authorizationFailed(domain: String, code: Int)
+
 
   // MARK: - 仮のケース
   /// 仮のケース。AppAuth版が完了したら削除する

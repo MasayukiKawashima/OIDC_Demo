@@ -14,7 +14,6 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
   // MARK: - Properties
 
   private let expectedIssuer = "https://accounts.google.com"
-
   private let redirectURL: URL
 
   // MARK: - Init
@@ -44,7 +43,7 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
 
     // リクエスト内の検証目的の要素が正しく生成できているかを確認
     // AppAuth は乱数の生成に失敗すると、エラーにせず state・nonce・code_verifier を nil のまま進める。
-    // そのまま進むと、state の照合が「両方 nil で一致として通り、nonce の照合も行われないため、ここで止める
+    // そのまま進むと、state の照合が 『両方 nil で一致』として通り、nonce の照合も行われないため、ここで止める
     guard authorizationRequest.state != nil,
           authorizationRequest.nonce != nil,
           authorizationRequest.codeVerifier != nil,
@@ -52,11 +51,21 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
       print("[Authorization] 失敗（state・nonce・PKCE を生成できない）")
       throw AppAuthGoogleTokenProviderError.authorizationRequestGenerationFailed
     }
-    
-    // 認可リクエストのためのクラスを作成
+
+    // 認可リクエスト
     let externalUserAgentSession = AppAuthExternalUserAgentSession(prefersEphemeral: true)
-    // 認可リクエスト実行
-    let authorizationResponse = try await externalUserAgentSession.start(request: authorizationRequest)
+    let authorizationResponse: OIDAuthorizationResponse
+    do {
+      authorizationResponse = try await externalUserAgentSession.start(request: authorizationRequest)
+    } catch let error as AppAuthExternalUserAgentSessionError {
+      // 保持用のクラスの失敗は、変換せずにそのまま投げる
+      throw error
+    } catch {
+      // AppAuth のエラーを、キャンセルか AppAuthGoogleTokenProviderError に変換する
+      // state は上の guard で nil でないことを確認済み
+      throw convertAuthorizationError(error, expectedState: authorizationRequest.state!)
+    }
+    print("[Authorization] 成功")
 
     // GoogleTokensが返せる段階まできたらこのエラースローは消す
     throw AppAuthGoogleTokenProviderError.notImplemented
@@ -115,5 +124,54 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
       print("[Discovery] \(name): https の URL ではない")
       throw AppAuthGoogleTokenProviderError.discoveryInvalidEndpoint
     }
+  }
+
+  // MARK: - Authorization
+
+  /// AppAuth の認可のエラーを、キャンセルか AppAuthGoogleTokenProviderError に変換する
+  private func convertAuthorizationError(_ error: any Error, expectedState: String) -> any Error {
+    let nsError = error as NSError
+
+    // Google の画面を閉じた（戻りURLなしで終わった場合は、理由によらず -3 になる）
+    if nsError.domain == OIDGeneralErrorDomain,
+       nsError.code == OIDErrorCode.userCanceledAuthorizationFlow.rawValue {
+      let reason = GoogleTokenProviderError.CancelReason.closedSignInScreen
+      print("[Authorization] キャンセル（\(reason)）")
+      return GoogleTokenProviderError.canceled(reason)
+    }
+
+    // 同意画面で拒否した。state が一致した場合だけキャンセルにする
+    // -4 は OIDGeneralErrorDomain では別の意味のため、ドメインも必ず比べる
+    if nsError.domain == OIDOAuthAuthorizationErrorDomain,
+       nsError.code == OIDErrorCodeOAuthAuthorization.accessDenied.rawValue,
+       matchesState(in: nsError, expectedState: expectedState) {
+      let reason = GoogleTokenProviderError.CancelReason.accessDenied
+      print("[Authorization] キャンセル（\(reason)）")
+      return GoogleTokenProviderError.canceled(reason)
+    }
+
+    // userInfo には戻りURLのクエリ（認可コードを含むことがある）や state の値が入るため、ドメインとコードだけを出す
+    print("[Authorization] 失敗（\(nsError.domain)：\(nsError.code)）")
+    return AppAuthGoogleTokenProviderError.authorizationFailed(domain: nsError.domain, code: nsError.code)
+  }
+
+  /// エラー応答の state が、リクエストの state と一致するか
+  /// AppAuth は error がある戻りURLでは state を照合しないため、
+  /// 今回のリクエストに対する拒否かどうかを、アプリ側で確かめる
+  /// 方針（access_denied をキャンセルにするのは state の照合の後に限る）に従い、自前実装と同じ結果にするため
+  /// この方針は関係のない応答を黙ってキャンセルにせず、失敗として扱うためのもの
+  /// 失敗時には画面に失敗の文言を表示し、 state の照合の結果がログ出力される
+  private func matchesState(in error: NSError, expectedState: String) -> Bool {
+    guard let errorResponse = error.userInfo[OIDOAuthErrorResponseErrorKey] as? [String: Any],
+          let state = errorResponse["state"] as? String else {
+      print("[Authorization] state: 取り出せない")
+      return false
+    }
+    guard state == expectedState else {
+      print("[Authorization] state: 一致しない")
+      return false
+    }
+    print("[Authorization] state: OK")
+    return true
   }
 }

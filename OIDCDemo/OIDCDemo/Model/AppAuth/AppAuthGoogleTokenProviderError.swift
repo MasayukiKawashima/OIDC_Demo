@@ -7,10 +7,7 @@
 
 import Foundation
 
-import Foundation
-
 /// AppAuthGoogleTokenProvider の失敗（AppAuth版だけの失敗）。
-/// キャンセルは共通の GoogleTokenProviderError.canceled で表し、ここには入れない。
 nonisolated enum AppAuthGoogleTokenProviderError: Error {
 
   // MARK: -  Discovery

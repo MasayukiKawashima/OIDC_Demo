@@ -7,7 +7,7 @@
 
 import Foundation
 
-/// IDトークンのクレーム（iss・aud・exp・nonce）を確認する。自前実装と AppAuth版で共通に使う。
+/// IDトークンのクレーム（iss・aud・exp・nonce）を確認する。
 /// 署名の検証と JWKS の取得は行わない（バックエンドが行う想定。本プロジェクトのモックも署名は検証しない）。
 nonisolated struct IDTokenValidator: Sendable {
 

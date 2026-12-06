@@ -102,7 +102,7 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
 
     print("[TokenExchange] 成功")
 
-    
+
     // GoogleTokensが返せる段階まできたらこのエラースローは消す
     throw AppAuthGoogleTokenProviderError.notImplemented
   }

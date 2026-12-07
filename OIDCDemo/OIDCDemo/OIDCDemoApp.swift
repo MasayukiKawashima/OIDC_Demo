@@ -14,7 +14,7 @@ struct OIDCDemoApp: App {
 
   /// Auth実装を切り替えるためのプロパティ。.selfMade（自前実装）か .appAuth（AppAuth-iOS版）を指定する。
   /// 切り替える前に、アプリでサインアウトしてください。
-  private static let authImplementation: AuthImplementation = .appAuth
+  private static let authImplementation: AuthImplementation = .selfMade
 
   // MARK: - Properties
 

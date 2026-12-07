@@ -21,6 +21,7 @@ GoogleをIdPとして、iOSアプリ側の OpenID Connectの処理フローの�
 |:-----|:-----|
 | ライブラリ | AppAuth-iOS 3.1.0 |
 | ユーザーエージェント | ASWebAuthenticationSession |
+|機密情報の保存| Keychain |
 | IdP | Google |
 | サービス | Google People API |
 

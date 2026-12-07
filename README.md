@@ -18,7 +18,7 @@ GoogleをIdPとして、iOSアプリ側の OpenID Connectの処理フローの�
 ## 利用技術・サービス
 
 | カテゴリ | 技術・サービス名 |
-|-----|-----|
+|:-----|:-----|
 | ライブラリ | AppAuth-iOS 3.1.0 |
 | ユーザーエージェント | ASWebAuthenticationSession |
 | IdP | Google |

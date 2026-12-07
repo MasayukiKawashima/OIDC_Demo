@@ -33,7 +33,6 @@ struct OIDCDemoApp: App {
     // AppAuth が通信に使う URLSession の設定（AppAuth 全体に効くため、起動時に1回だけ行う）
     AppAuthNetworkConfiguration.apply()
     // authServiceの構築
-    // 一時的に AppAuth版を使う（手順3の切り替えで置き換える）
     let authService = Self.makeAuthService(implementation: Self.authImplementation, backend: backend, restoresSession: restoresSession)
     // sessionStateModelの構築
     let sessionState = SessionStateModel(authService: authService)

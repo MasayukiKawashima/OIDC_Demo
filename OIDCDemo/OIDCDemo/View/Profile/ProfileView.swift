@@ -33,68 +33,48 @@ struct ProfileView: View {
     NavigationStack {
       List {
         Section {
-          HStack(spacing: 16) {
-            Image(systemName: "person.crop.circle.fill")
-              .font(.system(size: 52))
-              .foregroundStyle(.tint)
-
-            VStack(alignment: .leading, spacing: 4) {
-              Text(memberInfo.name)
-                .font(.title3.bold())
-              Text("サインイン中")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            }
-          }
-          .padding(.vertical, 8)
+          ProfileHeaderView(name: memberInfo.name)
         }
 
         Section {
-          LabeledContent("サインイン日時") {
-            Text(memberInfo.signedInAt, format: .dateTime.year().month().day().hour().minute())
-          }
+          SignedInAtRow(signedInAt: memberInfo.signedInAt)
         }
 
         Section {
-          Button(role: .destructive) {
-            guard !isProcessing else { return }
-            isProcessing = true
-            // 終わると SessionStateModel の状態が変わり、RootView が SignInView に切り替える
-            Task { await signOutPerformer.signOut() }
-          } label: {
-            Text("サインアウト")
-              .frame(maxWidth: .infinity)
+          SignOutButton {
+            startSignOut()
           }
           .disabled(isProcessing)
         }
 
         Section {
-          Button(role: .destructive) {
+          EraseKeychainButton {
             isShowingEraseConfirmation = true
-          } label: {
-            Text("Keychainのデータを削除してサインアウト")
-              .frame(maxWidth: .infinity)
           }
           .disabled(isProcessing)
         }
         .listSectionSpacing(80)
       }
       .navigationTitle("プロフィール")
-      .confirmationDialog(
-        "Keychainのデータを削除しますか？",
-        isPresented: $isShowingEraseConfirmation,
-        titleVisibility: .visible
-      ) {
-        Button("削除する", role: .destructive) {
-          guard !isProcessing else { return }
-          isProcessing = true
-          Task { await allKeychainDataEraser.eraseAllKeychainData() }
-        }
-        Button("キャンセル", role: .cancel) {}
-      } message: {
-        Text("サインアウトして、このアプリがKeychainに保存したデータ（自社トークン、モックサーバーの会員の記録）をすべて削除します。")
+      .eraseKeychainConfirmationDialog(isPresented: $isShowingEraseConfirmation) {
+        startEraseKeychainData()
       }
     }
+  }
+
+  // MARK: - Methods
+
+  private func startSignOut() {
+    guard !isProcessing else { return }
+    isProcessing = true
+    // 終わると SessionStateModel の状態が変わり、RootView が SignInView に切り替える
+    Task { await signOutPerformer.signOut() }
+  }
+
+  private func startEraseKeychainData() {
+    guard !isProcessing else { return }
+    isProcessing = true
+    Task { await allKeychainDataEraser.eraseAllKeychainData() }
   }
 }
 

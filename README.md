@@ -121,3 +121,11 @@ private static let authImplementation: AuthImplementation = .selfMade
 iOS では、アプリを削除しても Keychain に保存されているデータ（モックが発行したダミーのトークンと、モックが記録した名前・サインイン日時など）が端末に残ります。気になる場合は、アプリを削除する前に、サインインした状態で上のボタンを押してデータを削除してください。
 
 また、Google アカウントに与えたこのアプリへのアクセス許可は、サインインのたびに失効させているため、通常は残りません。ただし、サインインが途中で失敗した場合は残ることがあります。気になる場合は、Google アカウントの「サードパーティ製のアプリとサービス」で確認し、残っていたら削除してください。
+
+## 参考資料
+ 
+- [OAuth 2.0 for iOS & Desktop Apps – Google for Developers](https://developers.google.com/identity/protocols/oauth2/native-app)
+- [People API – Google for Developers](https://developers.google.com/people)
+- [RFC 7009 – OAuth 2.0 Token Revocation](https://www.rfc-editor.org/rfc/rfc7009)
+- [AppAuth-iOS（GitHub）](https://github.com/openid/AppAuth-iOS)
+- [ネイティブアプリOAuthベストプラクティス iOS編 – Qiita](https://qiita.com/jmatsuzawa/items/b870ccb3e2d566c91422)（自前実装の参考にした記事）

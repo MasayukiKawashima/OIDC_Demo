@@ -11,7 +11,9 @@ GoogleをIdPとして、iOSアプリ側の OpenID Connectの処理フローの�
 
 ## アプリのイメージ
 
-（gif）
+| |
+|-|
+| <img src="https://github.com/user-attachments/assets/dc3ace23-f443-462e-9324-48a23be9ad70"  width="300px"> |
 
 ## 利用技術・サービス
 
@@ -40,7 +42,9 @@ GoogleをIdPとして、iOSアプリ側の OpenID Connectの処理フローの�
 
 ### シーケンス図
 
-（画像）
+| |
+|-|
+| <img src="https://github.com/user-attachments/assets/0814cbba-7897-4b19-a51f-43e574652bf8" width="800px"> |
 
 <a id="usage"></a>
 

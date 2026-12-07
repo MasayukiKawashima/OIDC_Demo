@@ -14,6 +14,7 @@ enum AppAuthNetworkConfiguration {
 
   /// AppAuth を使う部品を組み立てる前に呼ぶ。
   static func apply() {
+
     // 自前実装（GoogleDiscoveryClient、GoogleTokenExchangeClient）と同じく、
     // レスポンス（トークンを含む）を端末のキャッシュに残さないため .ephemeral にする
     let configuration = URLSessionConfiguration.ephemeral

@@ -18,6 +18,7 @@ nonisolated struct PKCE: Sendable {
   // MARK: - Init
 
   init() throws {
+
     let verifierValue = try SecureRandom.base64URLString(byteCount: 32)
     verifier = Secret(verifierValue)
     challenge = SHA256Hasher.base64URLDigest(of: verifierValue)

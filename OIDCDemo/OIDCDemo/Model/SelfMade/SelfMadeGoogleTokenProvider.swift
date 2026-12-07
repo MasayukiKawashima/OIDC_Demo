@@ -8,7 +8,7 @@
 import Foundation
 
 
-// 自前実装の認可、認証処理
+/// 自前実装の認可、認証処理
 struct SelfMadeGoogleTokenProvider: GoogleTokenProvider {
 
   // MARK: - Properties
@@ -22,6 +22,7 @@ struct SelfMadeGoogleTokenProvider: GoogleTokenProvider {
   init(discoveryClient: any GoogleDiscoveryClientProtocol = GoogleDiscoveryClient(),
        authorizationClient: any GoogleAuthorizationClientProtocol = GoogleAuthorizationClient(),
        tokenExchangeClient: any GoogleTokenExchangeClientProtocol = GoogleTokenExchangeClient()) {
+
     self.discoveryClient = discoveryClient
     self.authorizationClient = authorizationClient
     self.tokenExchangeClient = tokenExchangeClient

@@ -29,6 +29,7 @@ final class AuthService {
        sessionTokenManager: SessionTokenManager,
        backend: any BackendClientProtocol,
        restoresSession: Bool) {
+
     self.tokenProvider = tokenProvider
     self.profileClient = profileClient
     self.revocationClient = revocationClient
@@ -41,6 +42,7 @@ final class AuthService {
 
   /// 起動時の復元。サインイン状態なら会員情報を、サインインしていなければ nil を返す。
   func restore() async throws -> MemberInfo? {
+
     guard restoresSession else {
       print("[Auth] restore: 前のインストールのデータが残っている可能性があるため、復元しない")
       return nil
@@ -60,6 +62,7 @@ final class AuthService {
 
   /// 会員情報を取得する（サインインが必要な API）。
   func memberInfo() async throws -> MemberInfo {
+
     let backend = self.backend
     let info = try await sessionTokenManager.withValidAccessToken { accessToken in
       try await backend.fetchMemberInfo(accessToken: accessToken)
@@ -113,6 +116,7 @@ final class AuthService {
   // MARK: - サインアウト
 
   func signOut() async {
+
     await sessionTokenManager.signOut()
   }
 
@@ -124,6 +128,7 @@ final class AuthService {
   /// - 必ず「サインアウト」→「全消去」の順で行う。全消去を先にすると、モックのセッションの記録が消え、
   ///   サーバー側のセッションを無効にする手続きを通れなくなるため
   func eraseAllKeychainData() async throws {
+
     await sessionTokenManager.signOut()
     try AllKeychainItemsEraser.erase()
     print("[Auth] eraseAllKeychainData: 成功")

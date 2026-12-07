@@ -22,6 +22,7 @@ struct SignInView: View {
   private let signInPerformer: any SignInPerforming
 
   init(isSigningIn: Bool = false, errorMessage: String? = nil, signInPerformer: any SignInPerforming) {
+
     _isSigningIn = State(initialValue: isSigningIn)
     _errorMessage = State(initialValue: errorMessage)
     self.signInPerformer = signInPerformer
@@ -55,6 +56,7 @@ struct SignInView: View {
   // MARK: - Methods
 
   private func startSignIn() {
+
     guard !isSigningIn else { return }
     // サイン中にしてボタンを無効化
     isSigningIn = true
@@ -82,12 +84,14 @@ struct SignInView: View {
 
 /// プレビュー用のサインインの相手。決まった結果を、決まった時間の後に返す。
 private struct PreviewSignInPerformer: SignInPerforming {
+
   /// サインインの結果（失敗させる場合はエラーを入れる）
   var result: Result<Void, any Error> = .success(())
   /// 結果を返すまでの時間（処理中の表示を確かめるため）
   var delay: Duration = .seconds(2)
 
   func signIn() async throws {
+
     try await Task.sleep(for: delay)
     try result.get()
   }

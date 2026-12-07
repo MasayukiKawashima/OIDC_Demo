@@ -8,10 +8,11 @@
 import Foundation
 
 nonisolated enum GoogleProfileError: Error {
-    case network
-    case unauthorized
-    case forbidden
-    case unexpectedStatus(Int)
-    case invalidResponse
-    case nameNotFound
+
+  case network
+  case unauthorized
+  case forbidden
+  case unexpectedStatus(Int)
+  case invalidResponse
+  case nameNotFound
 }

@@ -9,6 +9,7 @@ import Foundation
 
 /// 失効に失敗したときのエラー。トークンやレスポンスのボディは含めない。
 nonisolated enum GoogleTokenRevocationError: Error {
+
   case network
   case invalidResponse
   /// 200 以外（400 は、トークンが無効か失効済みの場合に返る）

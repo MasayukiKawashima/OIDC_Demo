@@ -9,10 +9,10 @@ import Foundation
 
 nonisolated struct GooglePeopleAPIClient: GoogleProfileClientProtocol {
 
-  // レスポンスのキャッシュを残さないために.ephemeralに設定
+  /// レスポンスのキャッシュを残さないために.ephemeralに設定
   private let session = URLSession(configuration: .ephemeral)
 
-  // 名前の取得
+  /// 名前の取得
   func fetchDisplayName(accessToken: Secret) async throws -> String {
 
     // リクエスト組み立て
@@ -73,17 +73,21 @@ nonisolated struct GooglePeopleAPIClient: GoogleProfileClientProtocol {
   }
 
   private struct Person: Decodable {
+
     let names: [Name]?
   }
   private struct Name: Decodable {
+
     let displayName: String?
     let metadata: Metadata?
   }
   private struct Metadata: Decodable {
+
     let primary: Bool?
     let source: Source?
   }
   private struct Source: Decodable {
+
     let type: String?
   }
 }

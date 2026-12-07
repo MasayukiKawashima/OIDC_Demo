@@ -10,6 +10,7 @@ import Foundation
 /// サインインの実装（自前実装と AppAuth版）。
 /// 2つの実装で違うのは、GoogleTokenProvider と自社トークンの保存先だけ。
 nonisolated enum AuthImplementation {
+
   case selfMade
   case appAuth
 

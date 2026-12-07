@@ -9,6 +9,7 @@ import Foundation
 
 /// アプリの設定値（Info.plist から読む）。Info.plist を読むのはこの型だけにする。
 nonisolated enum AppConfig {
+
   /// Google の OAuth クライアントの client_id（Info.plist の GoogleClientID）
   static let googleClientID: String = readRequired("GoogleClientID")
 
@@ -21,6 +22,7 @@ nonisolated enum AppConfig {
   /// - 空：Config.xcconfig に値がない
   /// - "$(" で始まる：プロジェクトに Config.xcconfig が指定されておらず、変数が展開されていない
   private static func readRequired(_ key: String) -> String {
+
     guard let value = Bundle.main.object(forInfoDictionaryKey: key) as? String,
           !value.isEmpty,
           !value.hasPrefix("$(")

@@ -8,7 +8,7 @@
 import Foundation
 import AppAuth
 
-// AppAuth-iOS による認可、認証処理
+/// AppAuth-iOS による認可、認証処理
 struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
 
   // MARK: - Properties
@@ -19,6 +19,7 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
   // MARK: - Init
 
   init() {
+
     guard let redirectURL = URL(string: "\(AppConfig.googleReversedClientID):/oauth2redirect") else {
       preconditionFailure("リダイレクトURIを組み立てられません。Config.xcconfig を確認してください")
     }
@@ -28,6 +29,7 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
   // MARK: - fetchVerifiedTokens
 
   func fetchVerifiedTokens() async throws -> GoogleTokens {
+
     print("[AppAuth] fetchVerifiedTokens: 開始")
 
     // Discoveryとセッションし、確認済みのOIDServiceConfigurationを作成
@@ -112,8 +114,9 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
 
   // MARK: - Discovery
 
-  // Discovery を取得し、AppAuth が行わない確認（issuer と https）をしてから返す
+  /// Discovery を取得し、AppAuth が行わない確認（issuer と https）をしてから返す
   private func fetchConfiguration() async throws -> OIDServiceConfiguration {
+
     let issuerURL = URL(string: expectedIssuer)!
 
     // OIDServiceConfigurationとはIdPの各種エンドポイントがまとめられているクラス
@@ -144,21 +147,24 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
     return configuration
   }
 
-  // issuer が期待した値と完全に一致することを確認する
+  /// issuer が期待した値と完全に一致することを確認する
   private func validateIssuer(of configuration: OIDServiceConfiguration) throws {
+
     guard configuration.issuer?.absoluteString == expectedIssuer else {
       print("[Discovery] issuer: 一致しない")
       throw AppAuthGoogleTokenProviderError.discoveryInvalidIssuer
     }
   }
 
-  // 認可エンドポイントとトークンエンドポイントが https の URL であることを確認する
+  /// 認可エンドポイントとトークンエンドポイントが https の URL であることを確認する
   private func validateEndpoints(of configuration: OIDServiceConfiguration) throws {
+
     try validateHTTPS(configuration.authorizationEndpoint, name: "authorization_endpoint")
     try validateHTTPS(configuration.tokenEndpoint, name: "token_endpoint")
   }
 
   private func validateHTTPS(_ url: URL, name: String) throws {
+
     guard url.scheme?.lowercased() == "https", url.host() != nil else {
       print("[Discovery] \(name): https の URL ではない")
       throw AppAuthGoogleTokenProviderError.discoveryInvalidEndpoint
@@ -169,6 +175,7 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
 
   /// AppAuth の認可のエラーを、キャンセルか AppAuthGoogleTokenProviderError に変換する
   private func convertAuthorizationError(_ error: any Error, expectedState: String) -> any Error {
+
     let nsError = error as NSError
 
     // Google の画面を閉じた（戻りURLなしで終わった場合は、理由によらず -3 になる）
@@ -201,6 +208,7 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
   /// この方針は関係のない応答を黙ってキャンセルにせず、失敗として扱うためのもの
   /// 失敗時には画面に失敗の文言を表示し、 state の照合の結果がログ出力される
   private func matchesState(in error: NSError, expectedState: String) -> Bool {
+
     guard let errorResponse = error.userInfo[OIDOAuthErrorResponseErrorKey] as? [String: Any],
           let state = errorResponse["state"] as? String else {
       print("[Authorization] state: 取り出せない")
@@ -219,6 +227,7 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
   /// perform を async に包む
   private func performTokenRequest(_ request: OIDTokenRequest,
                                    originalAuthorizationResponse: OIDAuthorizationResponse) async throws -> OIDTokenResponse {
+
     try await withCheckedThrowingContinuation { continuation in
       OIDAuthorizationService.perform(request,
                                       originalAuthorizationResponse: originalAuthorizationResponse) { tokenResponse, error in
@@ -238,6 +247,7 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
   /// perform のエラーを、トークン交換の失敗かIDトークンの確認の失敗かに分けて変換する
   /// AppAuthはトークンリクエストとIDトークンの確認の両方をperformメソッドでおこなうため、この二つの処理のエラーが投げられる
   private func convertTokenExchangeError(_ error: any Error) -> AppAuthGoogleTokenProviderError {
+
     let nsError = error as NSError
 
     // IDトークン確認処理の失敗：IDトークンを解析できない（-14）、確認に失敗した（-15）
@@ -262,6 +272,7 @@ struct AppAuthGoogleTokenProvider: GoogleTokenProvider {
   /// access_token が空でも通すため、ここで確かめる
   /// 値は取り出さず、比べるだけにする
   private func validateTokenResponse(_ tokenResponse: OIDTokenResponse) throws {
+
     guard tokenResponse.tokenType?.lowercased() == "bearer" else {
       print("[TokenExchange] 失敗（不正なtokenType）")
       throw AppAuthGoogleTokenProviderError.tokenExchangeInvalidTokenType

@@ -30,6 +30,7 @@ final class AppAuthExternalUserAgentSession {
   // MARK: - Init
 
   init(prefersEphemeral: Bool) {
+
     self.prefersEphemeral = prefersEphemeral
   }
 
@@ -38,6 +39,7 @@ final class AppAuthExternalUserAgentSession {
   /// ブラウザで認可リクエストを行い、AppAuth が戻りURLを確認した結果（認可レスポンス）を返す
   /// AppAuth が返すエラー（画面を閉じた、同意画面で拒否、開始できないなど）は、変換せずにそのまま投げる
   func start(request: OIDAuthorizationRequest) async throws -> OIDAuthorizationResponse {
+
     // 同じインスタンスでの2回目の呼び出しを止める
     guard !isStarted else {
       throw AppAuthExternalUserAgentSessionError.alreadyStarted
@@ -77,6 +79,7 @@ final class AppAuthExternalUserAgentSession {
 
   /// present のコールバックの結果を、成功・失敗に振り分ける
   private func handleCompletion(response: OIDAuthorizationResponse?, error: (any Error)?) {
+
     if let response {
       // 成功
       // ここでの成功とはAppAuth がフローを response 付きで終えたということ
@@ -101,6 +104,7 @@ final class AppAuthExternalUserAgentSession {
   /// AppAuth は、渡されたビューコントローラーの view.window をブラウザの表示先に使うだけのため、
   /// 表示中の画面までたどる必要はない
   private func findPresentingViewController() throws -> UIViewController {
+
     let windowScene = UIApplication.shared.connectedScenes
       .compactMap { $0 as? UIWindowScene }
       .first { $0.activationState == .foregroundActive }
@@ -114,6 +118,7 @@ final class AppAuthExternalUserAgentSession {
 
   /// continuation を1回だけ resume し、フローの保持を手放す
   private func finish(with result: Result<OIDAuthorizationResponse, any Error>) {
+
     continuation?.resume(with: result)
     continuation = nil
     flowSession = nil

@@ -9,6 +9,7 @@ import Foundation
 
 /// Keychain の操作に失敗したときのエラー。値そのものは含めない。
 nonisolated enum KeychainError: Error {
+
   case unexpectedStatus(OSStatus)
   case unexpectedData
 }

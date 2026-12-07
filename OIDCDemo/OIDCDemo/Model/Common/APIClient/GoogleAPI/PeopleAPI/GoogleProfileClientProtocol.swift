@@ -8,6 +8,7 @@
 import Foundation
 
 nonisolated protocol GoogleProfileClientProtocol: Sendable {
-    /// Google のアクセストークンで、本人の表示名を取得する。
-    func fetchDisplayName(accessToken: Secret) async throws -> String
+
+  /// Google のアクセストークンで、本人の表示名を取得する。
+  func fetchDisplayName(accessToken: Secret) async throws -> String
 }

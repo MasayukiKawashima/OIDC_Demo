@@ -8,6 +8,7 @@
 import Foundation
 
 nonisolated struct SignInResult: Sendable {
-    let tokens: BackendTokenResponse
-    let memberStatus: MemberStatus
+
+  let tokens: BackendTokenResponse
+  let memberStatus: MemberStatus
 }

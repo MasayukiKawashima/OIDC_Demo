@@ -16,6 +16,7 @@ nonisolated struct SessionTokenStore: Sendable {
   private static let account = "session_tokens"
 
   init(service: KeychainService) {
+
     keychainStore = KeychainGenericPasswordStore(service: service)
   }
 
@@ -51,15 +52,18 @@ nonisolated struct SessionTokenStore: Sendable {
   // MARK: - 削除
 
   func delete() throws {
+
     try keychainStore.delete(account: Self.account)
   }
 
 
   // MARK: - Payload
+
   /// Keychain との変換にだけ使う、値をそのまま持つ型
   /// SessionTokenStore以外ではそれぞれの値をSecretに包むため、この型はSessionTokenStore内でのみ利用可能にするために、
   /// ネストしてプライベートな型にする
   nonisolated private struct Payload: Codable {
+
     let accessToken: String
     let refreshToken: String
     let expiresAt: Date

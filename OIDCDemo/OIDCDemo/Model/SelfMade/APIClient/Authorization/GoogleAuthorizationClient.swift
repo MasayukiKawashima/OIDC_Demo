@@ -21,6 +21,7 @@ struct GoogleAuthorizationClient: GoogleAuthorizationClientProtocol {
   // MARK: - Init
 
   init(prefersEphemeral: Bool = true) {
+
     self.prefersEphemeral = prefersEphemeral
   }
 
@@ -63,6 +64,7 @@ struct GoogleAuthorizationClient: GoogleAuthorizationClientProtocol {
 
   /// リクエストURL組み立て
   private func authorizationRequestURL(authorizationEndpoint: URL,redirectURI: String,state: String,nonce: String,codeChallenge: String,codeChallengeMethod: String) throws -> URL {
+
     // ベース
     guard var urlComponents = URLComponents(url: authorizationEndpoint, resolvingAgainstBaseURL: false) else {
       print("[Authorization] 失敗（認可エンドポイントを読めない）")
@@ -94,6 +96,7 @@ struct GoogleAuthorizationClient: GoogleAuthorizationClientProtocol {
   /// redirect_uri からスキーム（逆順クライアントID）を取り出す
   /// ASWebAuthenticationSession は、このスキームの URL へリダイレクトされると、ブラウザを閉じて完了ハンドラーを呼ぶ
   private func callbackScheme(redirectURI: String) throws -> String {
+
     guard let scheme = URLComponents(string: redirectURI)?.scheme else {
       print("[Authorization] 失敗（redirect_uri からスキームを取り出せない）")
       throw GoogleAuthorizationError.invalidRedirectURI
@@ -102,6 +105,7 @@ struct GoogleAuthorizationClient: GoogleAuthorizationClientProtocol {
   }
 
   private func authorizationCode(from callbackURL: URL, expectedURI: String, expectedState: String) throws -> Secret {
+
     // 戻りURLがredirect_uriと一致するか
     guard matchesRedirectURI(callbackURL: callbackURL, expectedURI: expectedURI),
           let components = URLComponents(url: callbackURL, resolvingAgainstBaseURL: false) else {
@@ -135,6 +139,7 @@ struct GoogleAuthorizationClient: GoogleAuthorizationClientProtocol {
 
   /// 戻ってきた URL が、クエリとフラグメントを除いて redirect_uri と一致するか
   private func matchesRedirectURI(callbackURL: URL, expectedURI: String) -> Bool {
+
     // queryとfragmentを取り除くため、一旦検証対象のURLをURLComponentsに変換
     guard var target = URLComponents(url: callbackURL, resolvingAgainstBaseURL: false) else {
       return false
@@ -149,6 +154,7 @@ struct GoogleAuthorizationClient: GoogleAuthorizationClientProtocol {
   /// クエリから、指定した名前のパラメータの値を取り出す。
   /// ない場合は nil、同じ名前が2つ以上ある場合は失敗にする。
   private func queryValue(named name: String, in queryItems: [URLQueryItem]) throws -> String? {
+
     let matches = queryItems.filter { $0.name == name }
     guard matches.count <= 1 else {
       throw GoogleAuthorizationError.duplicateParameter

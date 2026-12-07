@@ -13,6 +13,7 @@ import Foundation
 /// - Google とのやり取り（IDトークンを得るまで）は行わない。それは GoogleTokenProvider が受け持つ
 /// - 画面に見せるサインイン状態は持たない。それは SessionStateModel が受け持つ
 actor SessionTokenManager {
+
   private let backend: any BackendClientProtocol
   private let tokenStore: SessionTokenStore
   /// アクセストークンの期限のこの秒数前から、期限切れとみなして先にリフレッシュする
@@ -30,6 +31,7 @@ actor SessionTokenManager {
   ///   - service: 自社トークンの保存先（.selfMade または .appAuth）
   ///   - refreshMargin: 期限のこの秒数前から、先にリフレッシュする
   init(backend: any BackendClientProtocol, service: KeychainService, refreshMargin: TimeInterval = 60) {
+
     self.backend = backend
     self.tokenStore = SessionTokenStore(service: service)
     self.refreshMargin = refreshMargin
@@ -42,6 +44,7 @@ actor SessionTokenManager {
 
   /// 確認済みの IDトークンでバックエンドにサインインし、受け取ったトークンを保存する。
   func signIn(idToken: Secret, name: String) async throws -> MemberStatus {
+
     let result: SignInResult
     do {
       result = try await backend.signIn(SignInRequest(idToken: idToken, name: name))
@@ -62,6 +65,7 @@ actor SessionTokenManager {
   /// 保存されたトークンを読み込む。トークンが使えるかどうかは、次に withValidAccessToken を使ったときに分かる。
   /// - Returns: トークンがあれば true（サインイン状態）、なければ false
   func restore() throws -> Bool {
+
     guard let saved = try tokenStore.load() else {
       print("[SessionToken] restore: 保存されたトークンなし（サインインしていない）")
       return false
@@ -82,6 +86,7 @@ actor SessionTokenManager {
   func withValidAccessToken<T: Sendable>(
     _ operation: @Sendable (Secret) async throws -> T
   ) async throws -> T {
+
     // 有効なアクセストークンの取得
     let (current, currentGeneration) = try await validTokens()
 
@@ -113,6 +118,7 @@ actor SessionTokenManager {
 
   /// バックエンドのサインアウトを呼び、成否にかかわらずトークンを削除する。
   func signOut() async {
+
     if let current = tokens {
       do {
         try await backend.signOut(refreshToken: current.refreshToken)
@@ -133,6 +139,7 @@ actor SessionTokenManager {
   // MARK: 有効なトークンの取得
 
   private func validTokens() async throws -> (SessionTokens, Int) {
+
     guard let current = tokens else { throw SessionError.notSignedIn }
     if Date().addingTimeInterval(refreshMargin) < current.expiresAt {
       return (current, generation)
@@ -147,6 +154,7 @@ actor SessionTokenManager {
   /// リフレッシュする。同時に呼ばれても、実際のリフレッシュは1回だけにする。
   /// - Parameter expected: 呼び出し側が使っていたトークンの番号。すでに入れ替わっていれば、リフレッシュせずに新しいトークンを返す
   private func refreshTokens(ifGenerationIs expected: Int) async throws -> SessionTokens {
+
     // 他の処理ですでに入れ替わっていれば、それを使う（使用済みのリフレッシュトークンを送らない）
     if generation != expected {
       guard let tokens else { throw SessionError.sessionExpired }
@@ -181,6 +189,7 @@ actor SessionTokenManager {
 
   /// トークンを入れ替えて保存する。メモリを先に更新し、今の起動中は新しいトークンで動けるようにする。
   private func replaceTokens(with newTokens: SessionTokens) throws {
+
     tokens = newTokens
     generation += 1
     try tokenStore.save(newTokens)
@@ -190,6 +199,7 @@ actor SessionTokenManager {
 
   /// トークンを削除する。メモリを先に消し、Keychain の削除に失敗してもサインアウト状態にする。
   private func clearTokens() throws {
+
     tokens = nil
     generation += 1
     try tokenStore.delete()

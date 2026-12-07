@@ -11,5 +11,6 @@ import Foundation
 /// サインアウトしてから、このアプリが Keychain に保存したデータをすべて削除する。
 @MainActor
 protocol AllKeychainDataErasing {
+
   func eraseAllKeychainData() async
 }

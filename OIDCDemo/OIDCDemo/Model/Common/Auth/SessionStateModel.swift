@@ -17,6 +17,7 @@ final class SessionStateModel {
   // MARK: - Types
 
   enum Phase {
+
     /// 起動時の復元中（セッションがあるかまだ分からない）
     case restoring
     /// セッションがない（サインイン前）
@@ -26,6 +27,7 @@ final class SessionStateModel {
   }
 
   enum KeychainEraseOutcome {
+
     case succeeded
     case failed
   }
@@ -42,6 +44,7 @@ final class SessionStateModel {
   private let authService: AuthService
 
   init(authService: AuthService) {
+
     self.authService = authService
   }
 
@@ -49,6 +52,7 @@ final class SessionStateModel {
 
   /// 起動時に1回だけ呼ぶ。失敗した場合はサインイン前にする。
   func restore() async {
+
     guard case .restoring = phase else { return }
     do {
       if let memberInfo = try await authService.restore() {
@@ -65,6 +69,7 @@ final class SessionStateModel {
   // MARK: - Keychainのデータの削除の結果
 
   func clearKeychainEraseOutcome() {
+
     keychainEraseOutcome = nil
   }
 }
@@ -74,6 +79,7 @@ final class SessionStateModel {
 extension SessionStateModel: SignInPerforming {
 
   func signIn() async throws {
+
     let memberInfo = try await authService.signIn()
     phase = .signedIn(memberInfo)
   }
@@ -85,6 +91,7 @@ extension SessionStateModel: SignOutPerforming {
 
   /// AuthService は失敗してもローカルのトークンを消すため、常にサインイン前に戻す。
   func signOut() async {
+
     await authService.signOut()
     phase = .signedOut
   }
@@ -96,6 +103,7 @@ extension SessionStateModel: AllKeychainDataErasing {
 
   /// 失敗しても、サインアウトは済んでいる（AuthService はローカルのトークンを必ず消す）ため、常にサインイン前に戻す。
   func eraseAllKeychainData() async {
+
     do {
       try await authService.eraseAllKeychainData()
       keychainEraseOutcome = .succeeded

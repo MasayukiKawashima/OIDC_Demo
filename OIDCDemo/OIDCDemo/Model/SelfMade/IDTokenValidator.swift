@@ -19,6 +19,7 @@ nonisolated struct IDTokenValidator: Sendable {
 
   /// - Parameter expectedAudience: アプリの client_id。呼び出し側で AppConfig.googleClientID を渡す
   init(expectedAudience: String) {
+
     self.expectedAudience = expectedAudience
   }
 
@@ -61,6 +62,7 @@ nonisolated struct IDTokenValidator: Sendable {
 
   /// IDトークン（ヘッダー.ペイロード.署名）からペイロードを取り出してデコードする。
   private func decodeClaims(of idToken: Secret) throws -> Claims {
+
     // IDトークンを.で分割する
     let parts = idToken.reveal().split(separator: ".", omittingEmptySubsequences: false)
     // 三つで分割されていることを確認し、デコード
@@ -78,6 +80,7 @@ nonisolated struct IDTokenValidator: Sendable {
 
   /// 確認に使うクレームだけを定義する（sub や name は読まない）。
   private struct Claims: Decodable {
+
     let iss: String
     /// 仕様上は配列のこともあるが、Google の IDトークンでは文字列。配列だった場合はデコードに失敗し、malformed になる
     let aud: String

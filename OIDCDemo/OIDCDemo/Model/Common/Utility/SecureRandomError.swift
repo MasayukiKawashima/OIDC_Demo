@@ -9,5 +9,6 @@ import Foundation
 
 /// 乱数の生成に失敗したときのエラー。
 nonisolated enum SecureRandomError: Error {
+
   case failed(OSStatus)
 }

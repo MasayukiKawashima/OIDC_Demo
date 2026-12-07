@@ -9,6 +9,7 @@ import Foundation
 
 /// IDトークンの確認に失敗したときのエラー。期待した値や実際の値は含めない。
 nonisolated enum IDTokenValidationError: Error {
+
   /// 3つに分かれていない、ペイロードを読めない、必要なクレームがない
   case malformed
   case invalidIssuer

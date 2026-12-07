@@ -8,11 +8,13 @@
 import Foundation
 
 struct DiscoveryDocument: Decodable {
+
   let issuer: String
   let authorizationEndpoint: String
   let tokenEndpoint: String
   
   private enum CodingKeys: String, CodingKey {
+
     case issuer
     case authorizationEndpoint = "authorization_endpoint"
     case tokenEndpoint = "token_endpoint"

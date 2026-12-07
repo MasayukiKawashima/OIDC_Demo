@@ -8,6 +8,7 @@
 import Foundation
 
 struct GoogleEndpoints {
+
   let authorizationEndpoint: URL
   let tokenEndpoint: URL
 }

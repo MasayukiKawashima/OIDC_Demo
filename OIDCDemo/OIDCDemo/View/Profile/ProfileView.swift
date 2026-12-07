@@ -15,10 +15,10 @@ struct ProfileView: View {
   /// 会員情報。名前は個人情報のため print に渡さない
   let memberInfo: MemberInfo
 
-  // サインアウトしか呼べない形で定義
+  /// サインアウトしか呼べない形で定義
   let signOutPerformer: any SignOutPerforming
 
-  // Keychainのデータの全削除しか呼べない形で定義
+  /// Keychainのデータの全削除しか呼べない形で定義
   let allKeychainDataEraser: any AllKeychainDataErasing
 
   /// サインアウトか削除の処理中かどうか（どちらのボタンも2回押せないようにする）
@@ -65,6 +65,7 @@ struct ProfileView: View {
   // MARK: - Methods
 
   private func startSignOut() {
+
     guard !isProcessing else { return }
     isProcessing = true
     // 終わると SessionStateModel の状態が変わり、RootView が SignInView に切り替える
@@ -72,6 +73,7 @@ struct ProfileView: View {
   }
 
   private func startEraseKeychainData() {
+
     guard !isProcessing else { return }
     isProcessing = true
     Task { await allKeychainDataEraser.eraseAllKeychainData() }
@@ -82,11 +84,13 @@ struct ProfileView: View {
 
 /// プレビュー用のサインアウトの相手。何もしない。
 private struct PreviewSignOutPerformer: SignOutPerforming {
+
   func signOut() async {}
 }
 
 /// プレビュー用の「Keychainのデータを削除」の相手。何もしない。
 private struct PreviewAllKeychainDataEraser: AllKeychainDataErasing {
+
   func eraseAllKeychainData() async {}
 }
 

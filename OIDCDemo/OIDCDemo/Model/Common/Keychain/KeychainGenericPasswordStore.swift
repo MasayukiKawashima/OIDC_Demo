@@ -15,8 +15,8 @@ import Security
 /// - SessionTokenStoreやモックへのデータ保存で利用する
 nonisolated struct KeychainGenericPasswordStore: Sendable {
 
-  // 保存する値が属するサービス
-  // サービスはselfMade（自前実装）、appAuth、mockの三つ
+  /// 保存する値が属するサービス
+  /// サービスはselfMade（自前実装）、appAuth、mockの三つ
   let service: KeychainService
 
   /// この部品で保存する項目の保護レベル。
@@ -25,6 +25,7 @@ nonisolated struct KeychainGenericPasswordStore: Sendable {
   private static let accessibility = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
 
   init(service: KeychainService) {
+
     self.service = service
   }
 
@@ -95,6 +96,7 @@ nonisolated struct KeychainGenericPasswordStore: Sendable {
   // MARK: - 単データ削除
 
   func delete(account: String) throws {
+
     let status = SecItemDelete(genericPasswordItemQuery(account: account) as CFDictionary)
     guard status == errSecSuccess || status == errSecItemNotFound else {
       throw KeychainError.unexpectedStatus(status)
@@ -105,6 +107,7 @@ nonisolated struct KeychainGenericPasswordStore: Sendable {
   // MARK: - 指定サービス内の全データの削除
 
   func deleteAll() throws {
+
     let status = SecItemDelete(genericPasswordServiceQuery() as CFDictionary)
     guard status == errSecSuccess || status == errSecItemNotFound else {
       throw KeychainError.unexpectedStatus(status)
@@ -116,6 +119,7 @@ nonisolated struct KeychainGenericPasswordStore: Sendable {
 
   /// generic password の1項目（service と account で特定）を指すクエリの作成メソッド
   private func genericPasswordItemQuery(account: String) -> [String: Any] {
+
     [
       kSecClass as String: kSecClassGenericPassword,
       kSecAttrService as String: service.name,
@@ -125,6 +129,7 @@ nonisolated struct KeychainGenericPasswordStore: Sendable {
 
   /// この service の generic password の全項目を指すクエリの作成メソッド
   private func genericPasswordServiceQuery() -> [String: Any] {
+
     [
       kSecClass as String: kSecClassGenericPassword,
       kSecAttrService as String: service.name,

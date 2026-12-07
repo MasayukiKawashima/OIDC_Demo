@@ -17,6 +17,7 @@ struct EraseKeychainConfirmationDialog: ViewModifier {
   let onErase: () -> Void
 
   func body(content: Content) -> some View {
+
     content.confirmationDialog(
       "Keychainのデータをすべて削除しますか？",
       isPresented: $isPresented,
@@ -36,6 +37,7 @@ extension View {
     isPresented: Binding<Bool>,
     onErase: @escaping () -> Void
   ) -> some View {
+
     modifier(EraseKeychainConfirmationDialog(isPresented: isPresented, onErase: onErase))
   }
 }

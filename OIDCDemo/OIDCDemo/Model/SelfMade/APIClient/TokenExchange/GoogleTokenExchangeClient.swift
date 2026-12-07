@@ -74,6 +74,7 @@ nonisolated struct GoogleTokenExchangeClient: GoogleTokenExchangeClientProtocol 
 
   /// リクエスト組み立て
   private func makeTokenRequest(code: Secret, codeVerifier: Secret, redirectURI: String, tokenEndpoint: URL) -> URLRequest {
+
     var request = URLRequest(url: tokenEndpoint)
     request.httpMethod = "POST"
 
@@ -93,7 +94,7 @@ nonisolated struct GoogleTokenExchangeClient: GoogleTokenExchangeClientProtocol 
     return request
   }
 
-  // TokenResponseBodyの内容の確認
+  /// TokenResponseBodyの内容の確認
   private func validateTokenResponseBody(target: TokenResponseBody) throws {
 
     guard target.tokenType.lowercased() == "bearer" else {
@@ -116,13 +117,15 @@ nonisolated struct GoogleTokenExchangeClient: GoogleTokenExchangeClientProtocol 
 
   // MARK: - Private Struct
 
-  // 平文のトークンを持つため、クライアントの外から使えないよう private にしている
+  /// 平文のトークンを持つため、クライアントの外から使えないよう private にしている
   private struct TokenResponseBody: Decodable {
+
     let idToken: String
     let accessToken: String
     let tokenType: String
 
     private enum CodingKeys: String, CodingKey {
+
       case accessToken = "access_token"
       case idToken = "id_token"
       case tokenType = "token_type"
@@ -130,6 +133,7 @@ nonisolated struct GoogleTokenExchangeClient: GoogleTokenExchangeClientProtocol 
   }
 
   private struct TokenErrorResponseBody: Decodable {
+
     let error: String
   }
 }

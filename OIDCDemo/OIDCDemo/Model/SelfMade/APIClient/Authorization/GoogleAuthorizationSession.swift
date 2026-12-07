@@ -13,6 +13,7 @@ import UIKit
 final class GoogleAuthorizationSession: NSObject {
 
   // MARK: - Properties
+
   private let prefersEphemeral: Bool
 
   private var session: ASWebAuthenticationSession?
@@ -24,17 +25,20 @@ final class GoogleAuthorizationSession: NSObject {
   // MARK: - Init
 
   init(prefersEphemeral: Bool) {
+
     self.prefersEphemeral = prefersEphemeral
 
     super.init()
   }
 
   // MARK: - Methods
+
   // MARK: - Start
 
   /// ブラウザで認可 URL を開き、callbackScheme の URL へリダイレクトされたら、その URL をそのまま返す
   /// 画面を閉じた場合は GoogleTokenProviderError.canceled、開始できない場合などは GoogleAuthorizationError を投げる
   func start(authorizationRequestURL: URL, callbackScheme: String) async throws -> URL {
+
     // 同じインスタンスでの2回目の呼び出しを止める
     guard !isStarted else {
       throw GoogleAuthorizationError.alreadyStarted
@@ -86,6 +90,7 @@ final class GoogleAuthorizationSession: NSObject {
 
   /// 完了ハンドラーの結果を、成功・失敗に振り分ける
   private func handleCompletion(callbackURL: URL?, error: (any Error)?) {
+
     if let callbackURL {
       print("[Authorization] コールバックを受信")
       finish(with: .success(callbackURL))
@@ -107,6 +112,7 @@ final class GoogleAuthorizationSession: NSObject {
 
   /// 前面にあるシーンのキーウインドウを探す
   private func findPresentationAnchor() throws -> ASPresentationAnchor {
+
     let windowScene = UIApplication.shared.connectedScenes
       .compactMap { $0 as? UIWindowScene }
       .first { $0.activationState == .foregroundActive }
@@ -120,6 +126,7 @@ final class GoogleAuthorizationSession: NSObject {
 
   /// continuation を1回だけ resume し、ブラウザを開いている間の状態を片付ける
   private func finish(with result: Result<URL, any Error>) {
+
     continuation?.resume(with: result)
     continuation = nil
     session = nil
@@ -133,6 +140,7 @@ extension GoogleAuthorizationSession: ASWebAuthenticationPresentationContextProv
 
   /// ASWebAuthenticationSession が、ブラウザを表示する直前に、表示先のウインドウを尋ねるために呼ぶメソッド
   func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+
     guard let anchor else {
       preconditionFailure("start() でウインドウを決めてからセッションを開始している")
     }

@@ -31,6 +31,7 @@ struct KeychainEraseOutcomeAlert: ViewModifier {
   }
 
   func body(content: Content) -> some View {
+
     content.alert(
       "Keychainのデータの削除",
       isPresented: isPresented,
@@ -54,6 +55,7 @@ extension View {
     _ outcome: SessionStateModel.KeychainEraseOutcome?,
     onDismiss: @escaping () -> Void
   ) -> some View {
+
     modifier(KeychainEraseOutcomeAlert(outcome: outcome, onDismiss: onDismiss))
   }
 }

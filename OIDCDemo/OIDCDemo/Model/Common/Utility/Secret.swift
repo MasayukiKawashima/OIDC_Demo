@@ -14,14 +14,15 @@ import Foundation
 /// - Equatable / Hashable: 必要になったら理由とともに検討する
 ///
 nonisolated struct Secret: Sendable, CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
-    private let value: String
 
-    init(_ value: String) { self.value = value }
+  private let value: String
 
-    /// 実際の値が必要な箇所（Authorizationヘッダー、Keychain保存、モックへの受け渡し）でだけ呼ぶ。
-    func reveal() -> String { value }
+  init(_ value: String) { self.value = value }
 
-    var description: String { "<redacted>" }
-    var debugDescription: String { "<redacted>" }
-    var customMirror: Mirror { Mirror(self, children: []) }
+  /// 実際の値が必要な箇所（Authorizationヘッダー、Keychain保存、モックへの受け渡し）でだけ呼ぶ。
+  func reveal() -> String { value }
+
+  var description: String { "<redacted>" }
+  var debugDescription: String { "<redacted>" }
+  var customMirror: Mirror { Mirror(self, children: []) }
 }

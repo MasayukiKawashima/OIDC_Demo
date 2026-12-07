@@ -9,6 +9,7 @@ import Foundation
 
 /// サインインした会員が、既存の会員か新規登録か。
 nonisolated enum MemberStatus: Sendable {
-    case existing
-    case newlyRegistered
+
+  case existing
+  case newlyRegistered
 }

@@ -8,6 +8,7 @@
 import Foundation
 
 nonisolated enum GoogleTokenExchangeError: Error {
+
   case network
   case invalidResponse
   case unexpectedStatus(Int)

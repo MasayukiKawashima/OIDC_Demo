@@ -15,28 +15,29 @@ import Security
 ///   共有しているアクセスグループの項目も削除対象になる
 nonisolated enum AllKeychainItemsEraser {
 
-    /// Keychain項目の全種類を指定
-    private static let allClasses: [CFString] = [
-        kSecClassGenericPassword,
-        kSecClassInternetPassword,
-        kSecClassCertificate,
-        kSecClassKey,
-        kSecClassIdentity,
-    ]
+  /// Keychain項目の全種類を指定
+  private static let allClasses: [CFString] = [
+    kSecClassGenericPassword,
+    kSecClassInternetPassword,
+    kSecClassCertificate,
+    kSecClassKey,
+    kSecClassIdentity,
+  ]
 
-    /// すべての種類の項目を削除する。項目がなくても成功として扱う。
-    /// 途中で失敗しても残りの種類の削除は続け、最初に起きたエラーを最後に投げる。
-    static func erase() throws {
-        var firstError: KeychainError?
-        for itemClass in allClasses {
-            let query: [String: Any] = [kSecClass as String: itemClass]
-            let status = SecItemDelete(query as CFDictionary)
-            if status != errSecSuccess && status != errSecItemNotFound && firstError == nil {
-                firstError = .unexpectedStatus(status)
-            }
-        }
-        if let firstError {
-            throw firstError
-        }
+  /// すべての種類の項目を削除する。項目がなくても成功として扱う。
+  /// 途中で失敗しても残りの種類の削除は続け、最初に起きたエラーを最後に投げる。
+  static func erase() throws {
+
+    var firstError: KeychainError?
+    for itemClass in allClasses {
+      let query: [String: Any] = [kSecClass as String: itemClass]
+      let status = SecItemDelete(query as CFDictionary)
+      if status != errSecSuccess && status != errSecItemNotFound && firstError == nil {
+        firstError = .unexpectedStatus(status)
+      }
     }
+    if let firstError {
+      throw firstError
+    }
+  }
 }

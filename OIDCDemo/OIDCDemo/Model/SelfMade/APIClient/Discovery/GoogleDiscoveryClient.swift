@@ -12,7 +12,7 @@ nonisolated struct GoogleDiscoveryClient: GoogleDiscoveryClientProtocol {
 
   // MARK: - Properties
 
-  // サインインのたびに Discovery ドキュメントを取得するため、キャッシュを使わないようにする
+  /// サインインのたびに Discovery ドキュメントを取得するため、キャッシュを使わないようにする
   private let session: URLSession = {
     let configuration = URLSessionConfiguration.ephemeral
     configuration.urlCache = nil
@@ -69,22 +69,25 @@ nonisolated struct GoogleDiscoveryClient: GoogleDiscoveryClientProtocol {
 
   // MARK: - HelperMethods
 
-  // issuer が期待した値と完全に一致することを確認する。
+  /// issuer が期待した値と完全に一致することを確認する。
   private func validateIssuer(of document: DiscoveryDocument) throws {
+
     guard document.issuer == expectedIssuer else {
       print("[Discovery] issuer: 一致しない")
       throw GoogleDiscoveryError.invalidIssuer
     }
   }
-  // 各エンドポイントが https の URL であることを確認し、変換済みの URL を返す。
+  /// 各エンドポイントが https の URL であることを確認し、変換済みの URL を返す。
   private func validateEndpoints(of document: DiscoveryDocument) throws -> (authorizationEndpoint: URL, tokenEndpoint: URL) {
+
     let authorizationEndpoint = try httpsURL(from: document.authorizationEndpoint, name: "authorization_endpoint")
     let tokenEndpoint = try httpsURL(from: document.tokenEndpoint, name: "token_endpoint")
     return (authorizationEndpoint, tokenEndpoint)
   }
 
-  // 文字列を URL に変換し、https でホストがあることを確認する。
+  /// 文字列を URL に変換し、https でホストがあることを確認する。
   private func httpsURL(from string: String, name: String) throws -> URL {
+
     guard let url = URL(string: string),
           url.scheme?.lowercased() == "https",
           url.host() != nil else {

@@ -8,10 +8,11 @@
 import Foundation
 
 nonisolated enum SessionError: Error {
-    /// サインインしていない（トークンがない）
-    case notSignedIn
-    /// セッションが無効になった（リフレッシュに失敗した）。トークンは削除済みで、サインインし直しが必要
-    case sessionExpired
-    /// バックエンドがサインインを受け付けなかった（IDトークンの検証に失敗した）
-    case signInRejected
+  
+  /// サインインしていない（トークンがない）
+  case notSignedIn
+  /// セッションが無効になった（リフレッシュに失敗した）。トークンは削除済みで、サインインし直しが必要
+  case sessionExpired
+  /// バックエンドがサインインを受け付けなかった（IDトークンの検証に失敗した）
+  case signInRejected
 }

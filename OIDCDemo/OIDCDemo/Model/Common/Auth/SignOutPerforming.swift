@@ -10,5 +10,6 @@ import Foundation
 /// サインアウト機能を有している画面が依存するプロコトル。
 @MainActor
 protocol SignOutPerforming {
+
   func signOut() async
 }

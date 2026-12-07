@@ -33,6 +33,7 @@ actor MockBackendServer {
   init(expectedAudience: String,
        service: KeychainService = .mock,
        accessTokenLifetime: TimeInterval = 3600) {
+
     self.expectedAudience = expectedAudience
     self.keychainStore = KeychainGenericPasswordStore(service: service)
     self.accessTokenLifetime = accessTokenLifetime
@@ -45,6 +46,7 @@ actor MockBackendServer {
   /// サインイン：IDトークンを確認し、会員を見分けて、新しいセッションを発行する。
   /// 名前はアプリが申告した値なので、表示にだけ使い、会員の識別には使わない（識別は IDトークンの sub で行う）。
   func handleSignIn(_ request: SignInRequest) throws -> SignInResult {
+
     let claims = try verifiedClaims(of: request.idToken)
 
     // 申告された名前を確認する
@@ -80,6 +82,7 @@ actor MockBackendServer {
 
   /// リフレッシュ：リフレッシュトークンを照合し、新しいトークン一式を発行する（ローテーション）。
   func handleRefresh(refreshToken: Secret) throws -> BackendTokenResponse {
+
     let presentedHash = SHA256Hasher.base64URLDigest(of: refreshToken.reveal())
     guard let session = try loadSession() else {
       print("[MockServer] refresh: 失敗（セッションがない）")
@@ -111,6 +114,7 @@ actor MockBackendServer {
 
   /// 会員情報：アクセストークンを照合し、会員の名前とサインイン日時を返す。
   func handleMemberInfo(accessToken: Secret) throws -> MemberInfo {
+
     let presentedHash = SHA256Hasher.base64URLDigest(of: accessToken.reveal())
     guard let session = try loadSession(), presentedHash == session.accessTokenHash else {
       print("[MockServer] memberInfo: 401（アクセストークンが一致しない）")
@@ -137,6 +141,7 @@ actor MockBackendServer {
 
   /// サインアウト：リフレッシュトークンが一致すれば、セッションを無効にする。
   func handleSignOut(refreshToken: Secret) throws {
+
     let presentedHash = SHA256Hasher.base64URLDigest(of: refreshToken.reveal())
     if let session = try loadSession(), presentedHash == session.refreshTokenHash {
       // セッションを無効にする。会員の記録は消さない（本物もサインアウトで会員情報を消さない）
@@ -155,6 +160,7 @@ actor MockBackendServer {
   /// クライアントから遅れたてきたIDトークンの有効性を確認して、問題がなければIDTokenClaims形式にして返すメソッド。
   /// 注意：署名を検証せずに中身を使っている。本物のバックエンドは、JWKS の公開鍵で署名を検証してから中身を使う。
   private func verifiedClaims(of idToken: Secret) throws -> IDTokenClaims {
+
     // モックへの受け渡し
     let raw = idToken.reveal()
     let parts = raw.split(separator: ".", omittingEmptySubsequences: false)
@@ -185,6 +191,7 @@ actor MockBackendServer {
   /// ランダムな自社トークン一式を発行し、記録用のセッション（ハッシュ値だけ）と一緒に返す。
   private func issueSession(memberKey: String,
                             previousRefreshTokenHash: String?) throws -> (BackendTokenResponse, SessionRecord) {
+
     let accessToken = Secret(try SecureRandom.base64URLString(byteCount: 32))
     let refreshToken = Secret(try SecureRandom.base64URLString(byteCount: 32))
     let session = SessionRecord(
@@ -203,20 +210,24 @@ actor MockBackendServer {
   // MARK: 記録の読み書き（データベースの代わり）
 
   private func loadMembers() throws -> [String: MemberRecord] {
+
     guard let data = try keychainStore.load(account: membersAccount) else { return [:] }
     return try JSONDecoder().decode([String: MemberRecord].self, from: data)
   }
 
   private func saveMembers(_ members: [String: MemberRecord]) throws {
+
     try keychainStore.save(JSONEncoder().encode(members), account: membersAccount)
   }
 
   private func loadSession() throws -> SessionRecord? {
+
     guard let data = try keychainStore.load(account: sessionAccount) else { return nil }
     return try JSONDecoder().decode(SessionRecord.self, from: data)
   }
 
   private func saveSession(_ session: SessionRecord) throws {
+
     try keychainStore.save(JSONEncoder().encode(session), account: sessionAccount)
   }
 
@@ -225,6 +236,7 @@ actor MockBackendServer {
   // MARK: 会員情報
 
   nonisolated private struct MemberRecord: Codable {
+
     let name: String
     let signedInAt: Date
   }
@@ -232,6 +244,7 @@ actor MockBackendServer {
   // MARK: セッション記録
 
   nonisolated private struct SessionRecord: Codable {
+
     /// どの会員のセッションか（sub のハッシュ値）
     let memberKey: String
     let accessTokenHash: String
@@ -242,9 +255,11 @@ actor MockBackendServer {
   }
 
   // MARK: - IDTokenClaims
+
   /// IDトークンのペイロードのうち、このサーバーが確認・使用する部分。
   /// aud は複数の値（配列）になることもあるが、Google の IDトークンでは文字列なので文字列として扱う。
   nonisolated private struct IDTokenClaims: Decodable {
+
     let iss: String
     let aud: String
     /// 有効期限（1970年1月1日からの秒数）

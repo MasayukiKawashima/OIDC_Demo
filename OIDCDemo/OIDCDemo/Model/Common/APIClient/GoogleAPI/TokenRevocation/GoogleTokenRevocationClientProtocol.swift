@@ -8,6 +8,7 @@
 import Foundation
 
 nonisolated protocol GoogleTokenRevocationClientProtocol: Sendable {
+
   /// Google のトークンを失効させる。
   /// アクセストークンを渡すと、対応するリフレッシュトークンもあわせて無効になる。
   func revoke(token: Secret) async throws

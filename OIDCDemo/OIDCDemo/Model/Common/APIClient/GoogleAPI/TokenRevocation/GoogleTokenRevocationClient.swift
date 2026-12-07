@@ -9,13 +9,14 @@ import Foundation
 
 nonisolated struct GoogleTokenRevocationClient: GoogleTokenRevocationClientProtocol {
 
-  // リクエストにトークンが含まれるため、キャッシュなどを残さない .ephemeral にする
+  /// リクエストにトークンが含まれるため、キャッシュなどを残さない .ephemeral にする
   private let session = URLSession(configuration: .ephemeral)
 
   /// トークン失効のエンドポイント。
   private static let endpoint = URL(string: "https://oauth2.googleapis.com/revoke")!
 
   func revoke(token: Secret) async throws {
+
     // トークンを URL に入れないため、クエリではなくフォーム形式のボディで送る
     var request = URLRequest(url: Self.endpoint)
     request.httpMethod = "POST"

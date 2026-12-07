@@ -7,12 +7,11 @@
 
 import Foundation
 
+/// このプロジェクトではKeychainを使用して、selfMade、appAuth、mockの三つの保存先（サービス名として分類）にデータを保存する
+/// 例えばOIDCの自前実装版では自社トークンをselfMadeというサービス内に保存する
+/// appAuth版ではappAuthというサービス内に保存する
+/// このように実装の種類やデータの性質によって保存先（サービス）を分けて保存する
 nonisolated enum KeychainService: Sendable {
-
-  /// このプロジェクトではKeychainを使用して、selfMade、appAuth、mockの三つの保存先（サービス名として分類）にデータを保存する
-  /// 例えばOIDCの自前実装版では自社トークンをselfMadeというサービス内に保存する
-  /// appAuth版ではappAuthというサービス内に保存する
-  /// このように実装の種類やデータの性質によって保存先（サービス）を分けて保存する
 
   /// 自前実装の自社トークンを保存する保存先
   case selfMade

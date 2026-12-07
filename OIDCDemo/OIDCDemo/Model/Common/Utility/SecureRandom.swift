@@ -43,6 +43,7 @@ nonisolated enum SecureRandom {
 
   /// 指定したバイト数のランダムなデータを、base64url の文字列にして返す。
   static func base64URLString(byteCount: Int) throws -> String {
+
     Base64URL.encode(try bytes(count: byteCount))
   }
 }

@@ -10,6 +10,7 @@ import Foundation
 /// 会員情報。画面に表示するユーザー向けの情報。
 /// 名前は個人情報なので、print などで出力しない（出すのは「取得できたかどうか」だけ）。
 nonisolated struct MemberInfo: Sendable {
-    let name: String
-    let signedInAt: Date
+
+  let name: String
+  let signedInAt: Date
 }

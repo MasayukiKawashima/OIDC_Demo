@@ -17,7 +17,8 @@ struct KeychainEraseOutcomeAlert: ViewModifier {
   /// アラートを閉じたときの処理（結果を nil に戻す）
   let onDismiss: () -> Void
 
-  /// 閉じる途中で文言が空にならないよう、表示の有無は outcome の有無から作る
+  /// 表示の有無は outcome の有無から作る。閉じたら onDismiss で結果を nil に戻してもらう
+  /// （閉じる途中で文言が空にならないのは、alert に presenting: で outcome を渡しているため）
   private var isPresented: Binding<Bool> {
     Binding(
       get: { outcome != nil },

@@ -18,7 +18,7 @@ struct EraseKeychainConfirmationDialog: ViewModifier {
 
   func body(content: Content) -> some View {
     content.confirmationDialog(
-      "Keychainのデータを削除しますか？",
+      "Keychainのデータをすべて削除しますか？",
       isPresented: $isPresented,
       titleVisibility: .visible
     ) {

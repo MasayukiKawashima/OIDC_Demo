@@ -52,13 +52,13 @@ struct ProfileView: View {
             isShowingEraseConfirmation = true
           }
           .disabled(isProcessing)
+          .eraseKeychainConfirmationDialog(isPresented: $isShowingEraseConfirmation) {
+            startEraseKeychainData()
+          }
         }
         .listSectionSpacing(80)
       }
       .navigationTitle("プロフィール")
-      .eraseKeychainConfirmationDialog(isPresented: $isShowingEraseConfirmation) {
-        startEraseKeychainData()
-      }
     }
   }
 

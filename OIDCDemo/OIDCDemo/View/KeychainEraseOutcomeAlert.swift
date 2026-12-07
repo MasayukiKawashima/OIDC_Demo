@@ -39,7 +39,7 @@ struct KeychainEraseOutcomeAlert: ViewModifier {
     } message: { outcome in
       switch outcome {
       case .succeeded:
-        Text("Keychainのデータを削除しました。")
+        Text("Keychainのデータをすべて削除しました。")
       case .failed:
         Text("Keychainのデータを削除できませんでした。")
       }

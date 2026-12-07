@@ -6,7 +6,7 @@
 //
 import SwiftUI
 
-/// サインイン後の画面。名前とサインイン日時（どちらもモックの会員情報APIから受け取ったもの）とサインアウトボタンを表示する。
+/// サインイン後の画面。名前とサインイン日時（どちらもモックの会員情報APIから受け取ったもの）とサインアウトボタン、「Keychainのデータを削除」ボタンを表示する。
 /// トークン、sub、検証結果などの内部情報は表示しない。
 struct ProfileView: View {
 
@@ -18,8 +18,14 @@ struct ProfileView: View {
   // サインアウトしか呼べない形で定義
   let signOutPerformer: any SignOutPerforming
 
-  /// サインアウトの処理中かどうか（ボタンを2回押せないようにする）
-  @State private var isSigningOut = false
+  // Keychainのデータの全削除しか呼べない形で定義
+  let allKeychainDataEraser: any AllKeychainDataErasing
+
+  /// サインアウトか削除の処理中かどうか（どちらのボタンも2回押せないようにする）
+  @State private var isProcessing = false
+
+  /// 「Keychainのデータを削除」の確認ダイアログを出すか
+  @State private var isShowingEraseConfirmation = false
 
   // MARK: - Body
 
@@ -51,18 +57,43 @@ struct ProfileView: View {
 
         Section {
           Button(role: .destructive) {
-            guard !isSigningOut else { return }
-            isSigningOut = true
+            guard !isProcessing else { return }
+            isProcessing = true
             // 終わると SessionStateModel の状態が変わり、RootView が SignInView に切り替える
             Task { await signOutPerformer.signOut() }
           } label: {
             Text("サインアウト")
               .frame(maxWidth: .infinity)
           }
-          .disabled(isSigningOut)
+          .disabled(isProcessing)
         }
+
+        Section {
+          Button(role: .destructive) {
+            isShowingEraseConfirmation = true
+          } label: {
+            Text("Keychainのデータを削除してサインアウト")
+              .frame(maxWidth: .infinity)
+          }
+          .disabled(isProcessing)
+        }
+        .listSectionSpacing(80)
       }
       .navigationTitle("プロフィール")
+      .confirmationDialog(
+        "Keychainのデータを削除しますか？",
+        isPresented: $isShowingEraseConfirmation,
+        titleVisibility: .visible
+      ) {
+        Button("削除する", role: .destructive) {
+          guard !isProcessing else { return }
+          isProcessing = true
+          Task { await allKeychainDataEraser.eraseAllKeychainData() }
+        }
+        Button("キャンセル", role: .cancel) {}
+      } message: {
+        Text("サインアウトして、このアプリがKeychainに保存したデータ（自社トークン、モックサーバーの会員の記録）をすべて削除します。")
+      }
     }
   }
 }
@@ -74,9 +105,15 @@ private struct PreviewSignOutPerformer: SignOutPerforming {
   func signOut() async {}
 }
 
+/// プレビュー用の「Keychainのデータを削除」の相手。何もしない。
+private struct PreviewAllKeychainDataEraser: AllKeychainDataErasing {
+  func eraseAllKeychainData() async {}
+}
+
 #Preview {
   ProfileView(
     memberInfo: MemberInfo(name: "山田 太郎", signedInAt: .now),
-    signOutPerformer: PreviewSignOutPerformer()
+    signOutPerformer: PreviewSignOutPerformer(),
+    allKeychainDataEraser: PreviewAllKeychainDataEraser()
   )
 }

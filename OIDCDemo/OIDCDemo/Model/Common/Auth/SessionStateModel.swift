@@ -25,10 +25,18 @@ final class SessionStateModel {
     case signedIn(MemberInfo)
   }
 
+  enum KeychainEraseOutcome {
+    case succeeded
+    case failed
+  }
+
   // MARK: - Properties
 
   /// 今のサインイン状態。書き換えられるのはこのクラスの中だけ
   private(set) var phase: Phase = .restoring
+
+  /// 「Keychainのデータを削除」の結果。RootView がアラートで表示し、閉じたら nil に戻す
+  private(set) var keychainEraseOutcome: KeychainEraseOutcome?
 
   /// 認証の手続きの窓口
   private let authService: AuthService
@@ -53,6 +61,12 @@ final class SessionStateModel {
       phase = .signedOut
     }
   }
+
+  // MARK: - Keychainのデータの削除の結果
+
+  func clearKeychainEraseOutcome() {
+    keychainEraseOutcome = nil
+  }
 }
 
 // MARK: - サインイン
@@ -72,6 +86,23 @@ extension SessionStateModel: SignOutPerforming {
   /// AuthService は失敗してもローカルのトークンを消すため、常にサインイン前に戻す。
   func signOut() async {
     await authService.signOut()
+    phase = .signedOut
+  }
+}
+
+// MARK: - Keychainのデータの全削除
+
+extension SessionStateModel: AllKeychainDataErasing {
+
+  /// 失敗しても、サインアウトは済んでいる（AuthService はローカルのトークンを必ず消す）ため、常にサインイン前に戻す。
+  func eraseAllKeychainData() async {
+    do {
+      try await authService.eraseAllKeychainData()
+      keychainEraseOutcome = .succeeded
+    } catch {
+      print("[SessionState] eraseAllKeychainData: 失敗（\(type(of: error))）")
+      keychainEraseOutcome = .failed
+    }
     phase = .signedOut
   }
 }

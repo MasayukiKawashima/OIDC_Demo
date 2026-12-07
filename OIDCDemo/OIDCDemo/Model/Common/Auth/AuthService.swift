@@ -115,4 +115,17 @@ final class AuthService {
   func signOut() async {
     await sessionTokenManager.signOut()
   }
+
+  // MARK: - Keychainのデータの全削除
+
+  /// サインアウトしてから、このアプリが Keychain に保存したデータをすべて削除する。
+  /// - 2つの実装（自前実装と AppAuth版）の自社トークンと、モックの会員の記録のすべてを消す
+  ///   （いま選んでいない実装の保存先に残っているデータも含む）
+  /// - 必ず「サインアウト」→「全消去」の順で行う。全消去を先にすると、モックのセッションの記録が消え、
+  ///   サーバー側のセッションを無効にする手続きを通れなくなるため
+  func eraseAllKeychainData() async throws {
+    await sessionTokenManager.signOut()
+    try AllKeychainItemsEraser.erase()
+    print("[Auth] eraseAllKeychainData: 成功")
+  }
 }

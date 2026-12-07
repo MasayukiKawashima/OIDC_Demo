@@ -33,8 +33,4 @@ nonisolated enum AppAuthGoogleTokenProviderError: Error {
   // MARK: - IDToken
 
   case idTokenValidationFailed(domain: String, code: Int)
-
-  // MARK: - 仮のケース
-  /// 仮のケース。AppAuth版が完了したら削除する
-  case notImplemented
 }

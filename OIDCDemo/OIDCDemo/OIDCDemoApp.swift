@@ -10,6 +10,12 @@ import SwiftUI
 @main
 struct OIDCDemoApp: App {
 
+  // MARK: - Auth実装の切り替え
+
+  /// Auth実装を切り替えるためのプロパティ。.selfMade（自前実装）か .appAuth（AppAuth-iOS版）を指定する。
+  /// 切り替える前に、アプリでサインアウトしてください。
+  private static let authImplementation: AuthImplementation = .appAuth
+
   // MARK: - Properties
 
   // アプリのセッション状態（サインイン状態）を管理するModel
@@ -28,7 +34,7 @@ struct OIDCDemoApp: App {
     AppAuthNetworkConfiguration.apply()
     // authServiceの構築
     // 一時的に AppAuth版を使う（手順3の切り替えで置き換える）
-    let authService = Self.makeAuthService(implementation: .appAuth, backend: backend, restoresSession: restoresSession)
+    let authService = Self.makeAuthService(implementation: Self.authImplementation, backend: backend, restoresSession: restoresSession)
     // sessionStateModelの構築
     let sessionState = SessionStateModel(authService: authService)
     _sessionState = State(initialValue: sessionState)
@@ -45,8 +51,6 @@ struct OIDCDemoApp: App {
     }
   }
 
-  // MARK: - 依存関係の組み立ての処理（コンポジションルート）
-
   // MARK: - BackEnd組み立て
 
   /// バックエンド（モック）とのやり取りの窓口を作る。自前実装とAppAuth版で共通。
@@ -56,7 +60,7 @@ struct OIDCDemoApp: App {
     return BackendClient(server: server)
   }
 
-  // MARK: - AuthService
+  // MARK: - AuthServiceの組み立て
 
   /// 指定した実装の AuthService を作る。
   /// 2つの実装で違うのは、GoogleTokenProvider と自社トークンの保存先だけで、それ以外の部品は共通。
@@ -88,8 +92,4 @@ struct OIDCDemoApp: App {
       return AppAuthGoogleTokenProvider()
     }
   }
-
-}
-
-#Preview {
 }
